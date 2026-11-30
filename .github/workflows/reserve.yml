@@ -1,0 +1,82 @@
+name: MIAT Seat Reservation
+
+on:
+  schedule:
+    # Every Monday at 07:00 UTC = 15:00 Ulaanbaatar (UTC+8, no DST)
+    - cron: '0 7 * * 1'
+  workflow_dispatch:   # Manual trigger from the Actions tab (useful for testing)
+
+concurrency:
+  group: miat-reserve  # Only one run at a time; a new dispatch won't cancel an in-progress run
+  cancel-in-progress: false
+
+permissions:
+  contents: write      # Required to push status.json updates back to the repo
+
+jobs:
+  reserve:
+    name: Reserve business class seat
+    runs-on: ubuntu-latest
+    # 15:00–18:00 UST = 180 min.  Add 40 min buffer for GHA queue lag.
+    # If the job hasn't started by ~17:50 UST the script will hit --stop-at 18:00 and exit cleanly.
+    timeout-minutes: 220
+
+    env:
+      TZ: Asia/Ulaanbaatar  # Makes new Date() / setHours() / intervalForNow() use Ulaanbaatar time
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium + Linux system deps
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium --with-deps
+
+      - name: Install Playwright system deps (cached browser)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Configure git for status pushes
+        run: |
+          git config user.name  "MIAT Bot"
+          git config user.email "miat-bot@users.noreply.github.com"
+
+      - name: Run seat reservation bot
+        env:
+          MIAT_USER: ${{ secrets.MIAT_USER }}
+          MIAT_SAP:  ${{ secrets.MIAT_SAP }}
+        run: |
+          node reserve.js --schedule --stop-at 18:00 --browser chromium
+          echo "Bot exit code: $?"
+        # Expected exit codes — all intentional, not bugs:
+        #   0 = seat booked ✅
+        #   2 = no BC seats were available (all taken)
+        #   3 = account already registered from an earlier run
+        #   4 = 18:00 stop time reached without booking
+        # Only exit 1 (unexpected crash) is a true failure, but we capture
+        # it via the screenshot artifact either way.
+        continue-on-error: true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ github.run_id }}
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
