@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-11-30T08:19:50.385Z",
-      "msg": "Next attempt in 59s",
-      "type": "info"
-    },
-    {
-      "time": "2026-11-30T08:20:49.575Z",
-      "msg": "Login attempt #29…",
-      "type": "info"
-    },
-    {
       "time": "2026-11-30T08:21:19.582Z",
       "msg": "Login error: page.goto: Timeout 30000ms exceeded.",
       "type": "error"
@@ -258,7 +248,17 @@
       "time": "2026-11-30T08:38:49.953Z",
       "msg": "Login attempt #41…",
       "type": "info"
+    },
+    {
+      "time": "2026-11-30T08:39:19.960Z",
+      "msg": "Login error: page.goto: Timeout 30000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-11-30T08:39:19.963Z",
+      "msg": "Registration not open yet",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-11-30T08:38:49.953Z"
+  "updatedAt": "2026-11-30T08:39:19.963Z"
 }
