@@ -243,7 +243,17 @@
       "time": "2026-11-30T07:52:25.040Z",
       "msg": "Login attempt #12…",
       "type": "info"
+    },
+    {
+      "time": "2026-11-30T07:52:55.054Z",
+      "msg": "Login error: page.goto: Timeout 30000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-11-30T07:52:55.056Z",
+      "msg": "Registration not open yet",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-11-30T07:52:25.040Z"
+  "updatedAt": "2026-11-30T07:52:55.056Z"
 }
