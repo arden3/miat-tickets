@@ -6,14 +6,9 @@
   "lastAttemptAt": "2026-11-30T08:37:21.332Z",
   "lastAttemptResult": "closed",
   "currentIntervalS": 60,
-  "nextAttemptAt": "2026-11-30T08:37:21.295Z",
+  "nextAttemptAt": "2026-11-30T08:38:49.915Z",
   "result": null,
   "log": [
-    {
-      "time": "2026-11-30T08:19:50.367Z",
-      "msg": "Login error: page.goto: Timeout 30000ms exceeded.",
-      "type": "error"
-    },
     {
       "time": "2026-11-30T08:19:50.370Z",
       "msg": "Registration not open yet",
@@ -258,7 +253,12 @@
       "time": "2026-11-30T08:37:51.343Z",
       "msg": "Registration not open yet",
       "type": "info"
+    },
+    {
+      "time": "2026-11-30T08:37:51.358Z",
+      "msg": "Next attempt in 59s",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-11-30T08:37:51.343Z"
+  "updatedAt": "2026-11-30T08:37:51.358Z"
 }
