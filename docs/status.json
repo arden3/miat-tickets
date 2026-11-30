@@ -1,0 +1,13 @@
+{
+  "state": "idle",
+  "startedAt": null,
+  "stoppedAt": null,
+  "totalAttempts": 0,
+  "lastAttemptAt": null,
+  "lastAttemptResult": null,
+  "currentIntervalS": null,
+  "nextAttemptAt": null,
+  "result": null,
+  "log": [],
+  "updatedAt": null
+}

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIAT Seat Bot</title>
+<style>
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --border:   #30363d;
+  --text:     #e6edf3;
+  --muted:    #7d8590;
+  --c-run:    #388bfd;
+  --c-ok:     #3fb950;
+  --c-warn:   #d29922;
+  --c-stop:   #6e7681;
+  --c-err:    #f85149;
+  --c-idle:   #6e7681;
+  --radius:   12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.5;min-height:100vh;padding:0 0 32px}
+
+/* header */
+header{padding:20px 16px 0;display:flex;align-items:center;gap:10px}
+header .logo{font-size:22px;font-weight:700;letter-spacing:-.3px}
+header .logo span{color:var(--muted);font-weight:400;font-size:14px;margin-left:4px}
+header .refresh{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+
+/* status card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:14px 16px 0}
+
+#badge{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;padding:8px 16px;border-radius:999px;margin-bottom:12px}
+#badge.idle   {background:rgba(110,118,129,.15);color:var(--c-idle)}
+#badge.running{background:rgba(56,139,253,.15);color:var(--c-run)}
+#badge.success{background:rgba(63,185,80,.15);color:var(--c-ok)}
+#badge.no-seats{background:rgba(210,153,34,.15);color:var(--c-warn)}
+#badge.stopped{background:rgba(110,118,129,.15);color:var(--c-stop)}
+#badge.error  {background:rgba(248,81,73,.15);color:var(--c-err)}
+
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex-shrink:0}
+#badge.running .dot{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+#result-seat{font-size:36px;font-weight:800;color:var(--c-ok);letter-spacing:1px;margin:4px 0 2px}
+.sub{font-size:13px;color:var(--muted)}
+
+/* stats grid */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:block;margin-bottom:4px}
+.stat .val{font-size:15px;font-weight:600}
+
+/* schedule */
+.schedule{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 16px 0}
+.schedule h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px}
+.phases{display:flex;gap:0}
+.phase{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:12px}
+.phase .time{font-weight:600;font-size:13px;display:block}
+.phase .intv{color:var(--muted);display:block;margin-top:2px}
+.phase.active{background:rgba(56,139,253,.1);outline:1px solid var(--c-run);color:var(--c-run)}
+.phase.active .intv{color:var(--c-run)}
+
+/* log */
+.log-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:14px 16px 0}
+.log-header{padding:14px 16px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-bottom:1px solid var(--border)}
+.log-entries{max-height:320px;overflow-y:auto}
+.entry{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.entry:last-child{border-bottom:none}
+.entry .ts{color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry .msg{word-break:break-word}
+.entry.success .msg{color:var(--c-ok);font-weight:600}
+.entry.warn    .msg{color:var(--c-warn)}
+.entry.error   .msg{color:var(--c-err)}
+
+.empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* next attempt bar */
+#next-bar{margin:12px 16px 0}
+#next-label{font-size:12px;color:var(--muted);margin-bottom:5px}
+.pbar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+#pbar-fill{height:100%;background:var(--c-run);border-radius:2px;transition:width .5s linear}
+
+/* footer */
+#footer{margin:20px 16px 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+a{color:var(--c-run);text-decoration:none}
+
+/* mobile tweaks */
+@media(max-width:360px){.stats{grid-template-columns:1fr}.phases{flex-direction:column;gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✈ MIAT Seat Bot <span>Oyu Tolgoi</span></div>
+  <div class="refresh" id="refresh-info">loading…</div>
+</header>
+
+<div class="card">
+  <div id="badge" class="idle"><span class="dot"></span><span id="badge-text">Idle</span></div>
+  <div id="result-seat" style="display:none"></div>
+  <div id="card-detail" class="sub"></div>
+</div>
+
+<div class="stats" style="margin:10px 16px 0">
+  <div class="stat"><label>Started</label><div class="val" id="s-started">—</div></div>
+  <div class="stat"><label>Attempts</label><div class="val" id="s-attempts">—</div></div>
+  <div class="stat"><label>Last attempt</label><div class="val" id="s-last">—</div></div>
+  <div class="stat"><label>Interval</label><div class="val" id="s-interval">—</div></div>
+</div>
+
+<div id="next-bar" style="display:none">
+  <div id="next-label"></div>
+  <div class="pbar"><div id="pbar-fill" style="width:0%"></div></div>
+</div>
+
+<div class="schedule">
+  <h2>Schedule (Mondays)</h2>
+  <div class="phases">
+    <div class="phase" id="ph0"><span class="time">15:00</span><span class="intv">3 min</span></div>
+    <div class="phase" id="ph1"><span class="time">15:30</span><span class="intv">2 min</span></div>
+    <div class="phase" id="ph2"><span class="time">16:00</span><span class="intv">1 min</span></div>
+  </div>
+</div>
+
+<div class="log-section">
+  <div class="log-header">Recent activity</div>
+  <div class="log-entries" id="log-entries">
+    <div class="empty">No activity yet — waiting for next Monday 15:00</div>
+  </div>
+</div>
+
+<div id="footer">
+  <span id="f-updated">Never updated</span>
+  <span>Auto-refresh every 30 s</span>
+</div>
+
+<script>
+const STATUS = 'status.json';
+const REFRESH = 30000;
+
+const STATES = {
+  idle:     { icon:'⏸', label:'Idle',           cls:'idle' },
+  starting: { icon:'🚀', label:'Starting',       cls:'running' },
+  running:  { icon:'🔄', label:'Running',        cls:'running' },
+  success:  { icon:'✅', label:'Booked!',        cls:'success' },
+  'no-seats':{ icon:'😔',label:'No BC seats',   cls:'no-seats' },
+  stopped:  { icon:'🛑', label:'Stopped',        cls:'stopped' },
+  error:    { icon:'⚠️', label:'Error',          cls:'error' },
+};
+
+function fmt(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function ago(iso) {
+  if (!iso) return '';
+  const s = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (s < 5)  return 'just now';
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  return `${Math.floor(s/3600)}h ago`;
+}
+
+function renderSchedule(intervalS) {
+  const now = new Date();
+  const m = now.getHours()*60 + now.getMinutes();
+  document.getElementById('ph0').classList.toggle('active', m >= 15*60 && m < 15*60+30);
+  document.getElementById('ph1').classList.toggle('active', m >= 15*60+30 && m < 16*60);
+  document.getElementById('ph2').classList.toggle('active', m >= 16*60 && m < 18*60);
+}
+
+function renderLog(entries) {
+  const el = document.getElementById('log-entries');
+  if (!entries || !entries.length) {
+    el.innerHTML = '<div class="empty">No activity yet — waiting for next Monday 15:00</div>';
+    return;
+  }
+  const reversed = [...entries].reverse();
+  el.innerHTML = reversed.map(e => {
+    const cls = e.type || 'info';
+    return `<div class="entry ${cls}"><span class="ts">${fmt(e.time)}</span><span class="msg">${esc(e.msg)}</span></div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+let pbarTimer = null;
+function startPbar(nextAtStr, intervalS) {
+  clearInterval(pbarTimer);
+  if (!nextAtStr || !intervalS) { document.getElementById('next-bar').style.display='none'; return; }
+  const nextAt = new Date(nextAtStr).getTime();
+  document.getElementById('next-bar').style.display='block';
+  function tick() {
+    const now = Date.now();
+    const remaining = Math.max(0, nextAt - now);
+    const pct = Math.min(100, 100 - (remaining / (intervalS * 1000)) * 100);
+    document.getElementById('pbar-fill').style.width = pct + '%';
+    const rs = Math.round(remaining / 1000);
+    document.getElementById('next-label').textContent =
+      remaining > 0 ? `Next attempt in ${rs}s` : 'Attempting now…';
+  }
+  tick();
+  pbarTimer = setInterval(tick, 500);
+}
+
+function render(s) {
+  const state = s.state || 'idle';
+  const info = STATES[state] || STATES.idle;
+
+  // badge
+  const badge = document.getElementById('badge');
+  badge.className = 'idle running success no-seats stopped error'.split(' ')
+    .reduce((el, c) => { el.classList.remove(c); return el; }, badge);
+  badge.classList.add(info.cls);
+  document.getElementById('badge-text').textContent = info.icon + ' ' + info.label;
+
+  // result seat
+  const rEl = document.getElementById('result-seat');
+  if (state === 'success' && s.result) {
+    rEl.style.display = 'block';
+    rEl.textContent = s.result.seat;
+  } else {
+    rEl.style.display = 'none';
+  }
+
+  // card detail
+  let detail = '';
+  if (state === 'success' && s.result) detail = 'Registered at ' + fmt(s.result.at);
+  else if (state === 'running') detail = 'Trying business class seats in order…';
+  else if (state === 'stopped') detail = 'Stopped at ' + fmt(s.stoppedAt) + ' (18:00 limit)';
+  else if (state === 'no-seats') detail = 'All 12 BC seats were taken';
+  else if (state === 'idle') detail = 'Waiting for Monday 15:00 to start';
+  document.getElementById('card-detail').textContent = detail;
+
+  // stats
+  document.getElementById('s-started').textContent   = s.startedAt ? fmt(s.startedAt) : '—';
+  document.getElementById('s-attempts').textContent  = s.totalAttempts != null ? String(s.totalAttempts) : '—';
+  document.getElementById('s-last').textContent      = s.lastAttemptAt ? fmt(s.lastAttemptAt) : '—';
+  const intv = s.currentIntervalS;
+  document.getElementById('s-interval').textContent  = intv ? (intv >= 60 ? Math.floor(intv/60)+'m' : intv+'s') : '—';
+
+  // progress bar (only while running and next attempt known)
+  if (state === 'running' && s.nextAttemptAt) {
+    startPbar(s.nextAttemptAt, s.currentIntervalS);
+  } else {
+    clearInterval(pbarTimer);
+    document.getElementById('next-bar').style.display = 'none';
+  }
+
+  // schedule phase highlight
+  renderSchedule(s.currentIntervalS);
+
+  // log
+  renderLog(s.log);
+}
+
+let lastUpdated = null;
+function updateFooter() {
+  const el = document.getElementById('f-updated');
+  el.textContent = lastUpdated ? 'Updated ' + ago(lastUpdated) : 'Never fetched';
+}
+
+async function fetchStatus() {
+  try {
+    const r = await fetch(STATUS + '?t=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    lastUpdated = new Date().toISOString();
+    document.getElementById('refresh-info').textContent = 'Live · ' + fmt(lastUpdated);
+    render(s);
+  } catch (e) {
+    document.getElementById('refresh-info').textContent = 'Fetch failed — retrying';
+  }
+  updateFooter();
+}
+
+// refresh footer "X ago" every 5 s
+setInterval(updateFooter, 5000);
+// re-fetch status every 30 s
+setInterval(fetchStatus, REFRESH);
+// initial
+fetchStatus();
+</script>
+</body>
+</html>

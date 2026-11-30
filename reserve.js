@@ -1,0 +1,452 @@
+#!/usr/bin/env node
+/**
+ * MIAT / Oyu Tolgoi (ot.miat.com) seat reservation bot.
+ *
+ *  1. Tries to log in every ~3 minutes until registration opens (login form
+ *     is rejected until then).
+ *  2. Once the seat map loads, clicks the first selectable seat from the
+ *     priority list (business class, window seats first).
+ *  3. Register  ->  tick the dangerous-goods checkbox + Continue
+ *             ->  luggage question: press "No"  (this completes registration).
+ *
+ * Usage:
+ *   node reserve.js                      # real run, headless
+ *   node reserve.js --headed             # watch it work
+ *   node reserve.js --dry-run --seats 6A # test: stops on the luggage popup, does NOT press No
+ *   node reserve.js --once               # single login attempt, no waiting loop
+ *
+ * Options:
+ *   --user "Munkh-Erdene"    (or env MIAT_USER)
+ *   --sap  9523546           (or env MIAT_SAP)
+ *   --interval 180           seconds between login attempts (default 180, +-10 s jitter)
+ *   --seats 1A,1F,...        override the seat priority list
+ *   --dry-run                go through every step except the final "No" click
+ *   --headed                 show the browser window
+ *   --browser msedge|chrome|chromium   (default msedge, falls back to the others)
+ *   --max-hours 48           give up after this long (default 48)
+ *   --schedule               interval by time of day: 3 min until 15:30, 2 min 15:30-16:00, 1 min after 16:00
+ *   --stop-at 18:00          give up at this local time today (exit code 4)
+ */
+const { chromium } = require('playwright');
+const { execFile } = require('child_process');
+const { networkInterfaces } = require('os');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+// ---------------------------------------------------------------- config ----
+const argv = process.argv.slice(2);
+const flag = (n) => argv.includes(`--${n}`);
+const opt = (n, d) => {
+  const i = argv.indexOf(`--${n}`);
+  return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d;
+};
+
+const BASE = 'https://ot.miat.com';
+const USER = opt('user', process.env.MIAT_USER || 'Munkh-Erdene');
+const SAP = opt('sap', process.env.MIAT_SAP || '9523546');
+const INTERVAL_S = Number(opt('interval', 180));
+const MAX_HOURS = Number(opt('max-hours', 48));
+const STOP_AT = opt('stop-at', ''); // "HH:MM" local time today, e.g. 18:00
+const SCHEDULE = flag('schedule'); // time-of-day dependent interval (see intervalForNow)
+
+/**
+ * --schedule mode (local time):
+ *   before 15:30 -> 180 s,   15:30-16:00 -> 120 s,   16:00 onward -> 60 s
+ */
+function intervalForNow(d = new Date()) {
+  const m = d.getHours() * 60 + d.getMinutes();
+  if (m >= 16 * 60) return 60;
+  if (m >= 15 * 60 + 30) return 120;
+  return 180;
+}
+
+/** Today's HH:MM as an epoch ms (null if unset/invalid). */
+function stopTime() {
+  const mt = /^(\d{1,2}):(\d{2})$/.exec(STOP_AT);
+  if (!mt) return null;
+  const d = new Date();
+  d.setHours(Number(mt[1]), Number(mt[2]), 0, 0);
+  return d.getTime();
+}
+const DRY_RUN = flag('dry-run');
+const HEADED = flag('headed');
+const ONCE = flag('once');
+const SHOTS = path.join(__dirname, 'shots');
+
+// Business class = rows 1-3, columns A C | D F (12 seats). Window seats (A, F)
+// first, then the aisle seats (C, D); front row first within each group.
+const BC_ORDER = ['1A', '1F', '2A', '2F', '3A', '3F', '1C', '1D', '2C', '2D', '3C', '3D'];
+const SEATS = opt('seats', '') ? opt('seats').split(',').map((s) => s.trim().toUpperCase()) : BC_ORDER;
+
+// A seat is clickable only when it has class "seatAvailable" and none of these.
+const BLOCKING = ['seatUnavailable', 'noSeatStorage', 'noSeatGalley', 'noSeatLavatory', 'Emergency'];
+
+// ------------------------------------------------------------------ utils ----
+const ts = () => new Date().toLocaleTimeString('en-GB');
+const log = (...a) => console.log(`[${ts()}]`, ...a);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+fs.mkdirSync(SHOTS, { recursive: true });
+fs.mkdirSync(path.join(__dirname, 'docs'), { recursive: true });
+
+// ---------------------------------------------------------------- status ----
+const STATUS_FILE = path.join(__dirname, 'docs', 'status.json');
+const PORT = Number(opt('port', 3000));
+
+function readStatus() {
+  try { return JSON.parse(fs.readFileSync(STATUS_FILE, 'utf8')); } catch { return {}; }
+}
+
+/**
+ * Merge `fields` into status.json and persist.
+ * Pass `logMsg` (string) to append a log entry; pass `logType` ('info'|'success'|'warn'|'error') optionally.
+ * Pass `clearLog: true` to reset the log array (used on fresh start).
+ */
+function writeStatus(fields) {
+  const cur = readStatus();
+  const next = { ...cur, ...fields, updatedAt: new Date().toISOString() };
+  if (fields.clearLog) next.log = [];
+  if (fields.logMsg) {
+    const arr = (fields.clearLog ? [] : (cur.log || [])).slice(-49);
+    arr.push({ time: new Date().toISOString(), msg: fields.logMsg, type: fields.logType || 'info' });
+    next.log = arr;
+  }
+  // remove internal-only keys from the file
+  delete next.logMsg; delete next.logType; delete next.clearLog;
+  try { fs.writeFileSync(STATUS_FILE, JSON.stringify(next, null, 2)); } catch {}
+  pushStatus();
+}
+
+/** Fire-and-forget git commit + push of status.json (non-blocking). */
+function pushStatus() {
+  execFile('git', ['add', 'docs/status.json'], { cwd: __dirname }, (e) => {
+    if (e) return;
+    execFile('git', ['commit', '-m', 'status [skip ci]', '--allow-empty-message', '--no-verify'], { cwd: __dirname }, (e2) => {
+      if (e2 && !/nothing to commit/.test(e2.message || '')) return;
+      execFile('git', ['push'], { cwd: __dirname }, () => {});
+    });
+  });
+}
+
+/** Start a minimal HTTP server that serves docs/ so the dashboard works on the local network. */
+function startDashboard() {
+  const DOCS = path.join(__dirname, 'docs');
+  const TYPES = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css' };
+  const srv = http.createServer((req, res) => {
+    const name = req.url === '/' ? 'index.html' : path.basename(req.url.split('?')[0]);
+    fs.readFile(path.join(DOCS, name), (err, data) => {
+      if (err) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, {
+        'Content-Type': TYPES[path.extname(name)] || 'text/plain',
+        'Cache-Control': 'no-store',
+      });
+      res.end(data);
+    });
+  });
+  srv.listen(PORT, '0.0.0.0', () => {
+    const ips = Object.values(networkInterfaces()).flat()
+      .filter((n) => n.family === 'IPv4' && !n.internal)
+      .map((n) => n.address);
+    log(`Dashboard → http://localhost:${PORT}`);
+    if (ips.length) log(`  On phone (same WiFi) → http://${ips[0]}:${PORT}`);
+    if (hasGitRemote()) {
+      const remote = gitRemoteUrl();
+      const match = remote && remote.match(/github\.com[:/](.+?)(?:\.git)?$/);
+      if (match) log(`  GitHub Pages → https://${match[1].split('/')[0]}.github.io/${match[1].split('/')[1]}/`);
+    }
+  });
+  srv.on('error', (e) => log(`Dashboard server error: ${e.message}`));
+}
+
+function hasGitRemote() {
+  try { const { execSync } = require('child_process'); execSync('git remote', { cwd: __dirname, stdio: 'pipe' }); return true; } catch { return false; }
+}
+function gitRemoteUrl() {
+  try { const { execSync } = require('child_process'); return execSync('git remote get-url origin', { cwd: __dirname, stdio: 'pipe' }).toString().trim(); } catch { return ''; }
+}
+
+async function shot(page, name) {
+  const f = path.join(SHOTS, `${name}.png`);
+  await page.screenshot({ path: f, fullPage: true }).catch(() => {});
+  return f;
+}
+
+async function launch() {
+  const wanted = opt('browser', 'msedge');
+  const order = [wanted, ...['msedge', 'chrome', 'chromium'].filter((b) => b !== wanted)];
+  let lastErr;
+  for (const b of order) {
+    try {
+      const browser = await chromium.launch(
+        b === 'chromium' ? { headless: !HEADED } : { channel: b, headless: !HEADED }
+      );
+      log(`browser: ${b}${HEADED ? ' (headed)' : ' (headless)'}`);
+      return browser;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(`Could not launch any browser. Last error: ${lastErr && lastErr.message}`);
+}
+
+// ------------------------------------------------------------------ steps ----
+/** Try to log in. Returns 'seatmap' | 'closed' | 'other'. */
+async function tryLogin(page) {
+  await page.goto(BASE, { waitUntil: 'load', timeout: 30000 });
+  await page.fill('#firstname', USER);
+  await page.fill('#sapnumber', SAP);
+  await Promise.all([
+    page.waitForLoadState('load', { timeout: 30000 }).catch(() => {}),
+    page.click('input[type=submit]'),
+  ]);
+  await page.waitForLoadState('load').catch(() => {});
+
+  if (await page.locator('#seatmap1 td[title]').count()) return 'seatmap';
+  // Still on the login form (or bounced back to it) -> registration not open.
+  if (await page.locator('#firstname').count()) return 'closed';
+  return 'other';
+}
+
+/** Is this seat clickable right now? */
+async function seatState(page, seat) {
+  const td = page.locator(`#seatmap1 td[title="${seat}"]`);
+  if (!(await td.count())) return 'missing';
+  const cls = (await td.first().getAttribute('class')) || '';
+  if (BLOCKING.some((c) => cls.split(/\s+/).includes(c))) return 'taken/blocked';
+  return cls.includes('seatAvailable') ? 'free' : `unknown(${cls})`;
+}
+
+/**
+ * Click `seat`, Register, tick checkbox, Continue, then "No".
+ * Returns 'done' | 'dry-run' | 'failed'.
+ */
+async function reserveSeat(page, seat, dialogs) {
+  const td = page.locator(`#seatmap1 td[title="${seat}"]`).first();
+  await td.scrollIntoViewIfNeeded();
+  await td.click();
+
+  // The page writes "SEAT: 1A" into #seatname when the selection took.
+  const picked = await page
+    .waitForFunction((s) => document.getElementById('seatname').innerText.includes(s), seat, { timeout: 3000 })
+    .then(() => true, () => false);
+  if (!picked) {
+    log(`  click on ${seat} did not select it`);
+    return 'failed';
+  }
+  log(`  selected ${seat}`);
+
+  // Register
+  await page.locator('button.mybutton', { hasText: 'Register' }).first().click();
+  const m1 = page.locator('#myModal');
+  await m1.waitFor({ state: 'visible', timeout: 5000 });
+  log('  popup 1: carriage / dangerous goods disclaimer');
+  writeStatus({ logMsg: 'Popup 1: dangerous goods disclaimer — ticking checkbox…' });
+  await shot(page, 'popup1_disclaimer');
+
+  // Checkbox + Continue (button text is "Үргэлжлүүлэх")
+  await page.check('#agree');
+  await m1.locator('button.mybutton').click();
+
+  // Popup 2: luggage question  [Yes] [No]
+  const m2 = page.locator('#myModal2');
+  await m2.waitFor({ state: 'visible', timeout: 5000 });
+  log('  popup 2: luggage question');
+  writeStatus({ logMsg: 'Popup 2: luggage question — pressing No…' });
+  await shot(page, 'popup2_luggage');
+
+  const noBtn = m2.locator('button.mybutton', { hasText: /\(No\)/ });
+  if (DRY_RUN) {
+    log('  --dry-run: NOT pressing "No". Stopping here (nothing was submitted).');
+    return 'dry-run';
+  }
+
+  const before = dialogs.length;
+  const nav = page.waitForURL((u) => !/seat_map\.php/.test(u.href), { timeout: 20000 }).then(() => true, () => false);
+  await noBtn.click();
+  const navigated = await nav;
+  await page.waitForLoadState('load').catch(() => {});
+  await shot(page, 'result');
+  fs.writeFileSync(path.join(SHOTS, 'result.html'), await page.content());
+
+  const newDialogs = dialogs.slice(before);
+  if (newDialogs.length) log('  page alerts:', newDialogs.join(' | '));
+  log(`  final URL: ${page.url()}`);
+
+  // Only count it as success if we really got a boarding pass for THIS seat.
+  const text = await page.evaluate(() => document.body.innerText).catch(() => '');
+  const ok = navigated && /BOARDING PASS/i.test(text) && new RegExp(`\\b${seat}\\b`).test(text);
+  if (!ok) log('  no boarding pass for this seat - treating as failed');
+  return ok ? 'done' : 'failed';
+}
+
+/** Walk the priority list on the current seat map. */
+async function runSeatMap(page, dialogs) {
+  // A seat can be grabbed by someone else between our scan and our final click.
+  // When that happens we re-sweep the whole list (fresh map) up to MAX_SWEEPS times.
+  const MAX_SWEEPS = 3;
+  for (let sweep = 1; sweep <= MAX_SWEEPS; sweep++) {
+    let failures = 0;
+    for (const seat of SEATS) {
+      const st = await seatState(page, seat);
+      log(`seat ${seat}: ${st}`);
+      writeStatus({ logMsg: `Seat ${seat}: ${st}`, logType: st === 'free' ? 'info' : 'warn' });
+      if (st !== 'free') continue;
+
+      writeStatus({ logMsg: `Trying to reserve seat ${seat}…` });
+      try {
+        const res = await reserveSeat(page, seat, dialogs);
+        if (res === 'done' || res === 'dry-run') return { res, seat };
+      } catch (e) {
+        log(`  error while reserving ${seat}: ${e.message.split('\n')[0]}`);
+        writeStatus({ logMsg: `Error on ${seat}: ${e.message.split('\n')[0]}`, logType: 'error' });
+      }
+      failures++;
+      log(`  ${seat} did not go through, reloading seat map...`);
+      writeStatus({ logMsg: `${seat} failed (grabbed by someone else?), reloading…`, logType: 'warn' });
+      await page.goto(`${BASE}/seat_map.php`, { waitUntil: 'load' }).catch(() => {});
+      if (!(await page.locator('#seatmap1 td[title]').count())) return { res: 'lost-session' };
+    }
+    if (!failures) break; // every seat was simply taken: nothing more to try
+    log(`sweep ${sweep} had ${failures} failed attempt(s), sweeping again...`);
+  }
+  return { res: 'no-seat' };
+}
+
+// ------------------------------------------------------------------- main ----
+(async () => {
+  log(`MIAT seat bot  user="${USER}"  dryRun=${DRY_RUN}  seats=${SEATS.join(',')}`);
+
+  startDashboard();
+  writeStatus({
+    state: 'starting',
+    startedAt: new Date().toISOString(),
+    stoppedAt: null,
+    totalAttempts: 0,
+    lastAttemptAt: null,
+    lastAttemptResult: null,
+    currentIntervalS: SCHEDULE ? intervalForNow() : INTERVAL_S,
+    nextAttemptAt: null,
+    result: null,
+    clearLog: true,
+    logMsg: `Bot started. Seats: ${SEATS.join(', ')}`,
+  });
+
+  const browser = await launch();
+  const deadline = stopTime() || Date.now() + MAX_HOURS * 3600 * 1000;
+  log(`will stop at ${new Date(deadline).toLocaleString('en-GB')} if not successful`);
+  writeStatus({ state: 'running', logMsg: `Will stop at ${new Date(deadline).toLocaleTimeString('en-GB')} if not successful` });
+  let attempt = 0;
+  let exitCode = 1;
+
+  process.on('SIGINT', async () => {
+    log('interrupted');
+    writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Interrupted by user', logType: 'warn' });
+    await browser.close().catch(() => {});
+    process.exit(130);
+  });
+
+  while (Date.now() < deadline) {
+    attempt++;
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const dialogs = [];
+    page.on('dialog', (d) => {
+      dialogs.push(d.message().replace(/\s+/g, ' '));
+      log(`  [alert] ${d.message().replace(/\s+/g, ' ')}`);
+      d.accept().catch(() => {});
+    });
+
+    writeStatus({
+      totalAttempts: attempt,
+      lastAttemptAt: new Date().toISOString(),
+      currentIntervalS: SCHEDULE ? intervalForNow() : INTERVAL_S,
+      logMsg: `Login attempt #${attempt}…`,
+    });
+
+    let state = 'error';
+    try {
+      log(`login attempt #${attempt}...`);
+      state = await tryLogin(page);
+    } catch (e) {
+      log(`  login error: ${e.message.split('\n')[0]}`);
+      writeStatus({ lastAttemptResult: 'error', logMsg: `Login error: ${e.message.split('\n')[0]}`, logType: 'error' });
+    }
+
+    if (state === 'seatmap') {
+      log('LOGGED IN - registration is open, seat map loaded.');
+      writeStatus({ lastAttemptResult: 'logged-in', logMsg: 'Logged in — seat map loaded, scanning BC seats…', logType: 'success' });
+      await shot(page, 'seatmap');
+      const { res, seat } = await runSeatMap(page, dialogs);
+      if (res === 'done') {
+        log(`*** REGISTRATION COMPLETE: seat ${seat} ***`);
+        writeStatus({
+          state: 'success',
+          stoppedAt: new Date().toISOString(),
+          result: { seat, at: new Date().toISOString() },
+          logMsg: `✅ BOOKED: seat ${seat}`,
+          logType: 'success',
+        });
+        exitCode = 0;
+        await ctx.close();
+        break;
+      }
+      if (res === 'dry-run') {
+        log(`dry run finished OK on seat ${seat}.`);
+        writeStatus({ state: 'success', result: { seat, at: new Date().toISOString() }, logMsg: `Dry run OK on seat ${seat}`, logType: 'success' });
+        exitCode = 0;
+        await ctx.close();
+        break;
+      }
+      if (res === 'no-seat') {
+        log('None of the target seats are available.');
+        writeStatus({ state: 'no-seats', stoppedAt: new Date().toISOString(), logMsg: 'All 12 BC seats are taken or blocked', logType: 'warn' });
+        await shot(page, 'no_seat');
+        exitCode = 2;
+        await ctx.close();
+        break;
+      }
+      log(`stopped: ${res}`);
+      writeStatus({ logMsg: `Stopped unexpectedly: ${res}`, logType: 'error' });
+    } else if (state === 'other') {
+      const txt = await page.evaluate(() => document.body.innerText).catch(() => '');
+      const seatOnPass = (txt.match(/Seat:\s*(\w+)/i) || [])[1];
+      if (/BOARDING PASS/i.test(txt)) {
+        log(`already registered - boarding pass shows seat ${seatOnPass || '?'}. Cancel it on the site first to re-book.`);
+        writeStatus({ state: 'success', result: { seat: seatOnPass || '?', at: null }, logMsg: `Already registered — boarding pass shows seat ${seatOnPass || '?'}`, logType: 'warn' });
+      }
+      log(`logged in but not on a seat map -> ${page.url()}`);
+      await shot(page, 'unexpected_page');
+      fs.writeFileSync(path.join(SHOTS, 'unexpected_page.html'), await page.content());
+      exitCode = 3;
+      await ctx.close();
+      break;
+    } else {
+      const msg = 'Registration not open yet' + (dialogs.length ? ` (${dialogs.join(' | ')})` : '');
+      log(msg.toLowerCase());
+      writeStatus({ lastAttemptResult: 'closed', logMsg: msg });
+    }
+
+    await ctx.close();
+    if (ONCE) break;
+    const base = SCHEDULE ? intervalForNow() : INTERVAL_S;
+    const jitter = SCHEDULE ? 3 : 10; // seconds, +-
+    let wait = Math.max(30, base + (Math.random() * 2 - 1) * jitter) * 1000;
+    if (Date.now() + wait >= deadline) {
+      log('stop time reached, giving up.');
+      writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Stop time reached (18:00), giving up', logType: 'warn' });
+      exitCode = 4;
+      break;
+    }
+    const nextAt = new Date(Date.now() + wait).toISOString();
+    log(`next attempt in ${Math.round(wait / 1000)}s`);
+    writeStatus({ currentIntervalS: base, nextAttemptAt: nextAt, logMsg: `Next attempt in ${Math.round(wait / 1000)}s` });
+    await sleep(wait);
+  }
+
+  if (exitCode === 1 && Date.now() >= deadline) {
+    log('stop time reached, giving up.');
+    writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Stop time reached, giving up', logType: 'warn' });
+  }
+  await browser.close().catch(() => {});
+  process.exit(exitCode);
+})();
