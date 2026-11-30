@@ -217,14 +217,16 @@ async function launch() {
 // ------------------------------------------------------------------ steps ----
 /** Try to log in. Returns 'seatmap' | 'closed' | 'other'. */
 async function tryLogin(page) {
-  await page.goto(BASE, { waitUntil: 'load', timeout: 30000 });
+  // domcontentloaded is enough — we only need the form/seat-map to be in the DOM.
+  // Generous 60 s timeout to handle slow connections.
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.fill('#firstname', USER);
   await page.fill('#sapnumber', SAP);
   await Promise.all([
-    page.waitForLoadState('load', { timeout: 30000 }).catch(() => {}),
+    page.waitForLoadState('domcontentloaded', { timeout: 60000 }).catch(() => {}),
     page.click('input[type=submit]'),
   ]);
-  await page.waitForLoadState('load').catch(() => {});
+  await page.waitForLoadState('domcontentloaded', { timeout: 60000 }).catch(() => {});
 
   if (await page.locator('#seatmap1 td[title]').count()) return 'seatmap';
   // Still on the login form (or bounced back to it) -> registration not open.
@@ -445,7 +447,10 @@ async function runSeatMap(page, dialogs) {
       exitCode = 3;
       await ctx.close();
       break;
+    } else if (state === 'error') {
+      // Network error already logged in the catch block above — just retry.
     } else {
+      // state === 'closed': login bounced back to the form, registration not open yet.
       const msg = 'Registration not open yet' + (dialogs.length ? ` (${dialogs.join(' | ')})` : '');
       log(msg.toLowerCase());
       writeStatus({ lastAttemptResult: 'closed', logMsg: msg });
