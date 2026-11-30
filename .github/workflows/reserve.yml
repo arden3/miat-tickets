@@ -1,9 +1,8 @@
 name: MIAT Seat Reservation
 
 on:
-  schedule:
-    # Every Monday at 07:00 UTC = 15:00 Ulaanbaatar (UTC+8, no DST)
-    - cron: '0 7 * * 1'
+  # Not scheduled: ot.miat.com is only reachable from the laptop, which runs the
+  # bot via the Windows scheduled task "MIAT Seat Reservation" (run_reserve.ps1).
   workflow_dispatch:   # Manual trigger from the Actions tab
 
 concurrency:
