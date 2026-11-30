@@ -43,8 +43,23 @@ const opt = (n, d) => {
 };
 
 const BASE = 'https://ot.miat.com';
-const USER = opt('user', process.env.MIAT_USER || 'Munkh-Erdene');
-const SAP = opt('sap', process.env.MIAT_SAP || '9523546');
+// Load a local .env file if present (never committed — see .gitignore)
+(function loadEnv() {
+  const envFile = path.join(__dirname, '.env');
+  try {
+    fs.readFileSync(envFile, 'utf8').split(/\r?\n/).forEach((line) => {
+      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
+    });
+  } catch {}
+})();
+
+const USER = opt('user', process.env.MIAT_USER || '');
+const SAP  = opt('sap',  process.env.MIAT_SAP  || '');
+if (!USER || !SAP) {
+  console.error('ERROR: credentials not set. Add MIAT_USER and MIAT_SAP to .env or pass --user / --sap.');
+  process.exit(1);
+}
 const INTERVAL_S = Number(opt('interval', 180));
 const MAX_HOURS = Number(opt('max-hours', 48));
 const STOP_AT = opt('stop-at', ''); // "HH:MM" local time today, e.g. 18:00
@@ -117,7 +132,7 @@ function writeStatus(fields) {
   pushStatus();
 }
 
-/** Fire-and-forget git commit + push of status.json (non-blocking). */
+/** Fire-and-forget git commit + push of status.json (non-blocking, used mid-run). */
 function pushStatus() {
   execFile('git', ['add', 'docs/status.json'], { cwd: __dirname }, (e) => {
     if (e) return;
@@ -126,6 +141,16 @@ function pushStatus() {
       execFile('git', ['push'], { cwd: __dirname }, () => {});
     });
   });
+}
+
+/** Synchronous push — used for the very last status write before process.exit(). */
+function pushStatusSync() {
+  try {
+    const { execSync } = require('child_process');
+    execSync('git add docs/status.json', { cwd: __dirname, stdio: 'pipe' });
+    try { execSync('git commit -m "status [skip ci]"', { cwd: __dirname, stdio: 'pipe' }); } catch {}
+    execSync('git push', { cwd: __dirname, stdio: 'pipe', timeout: 15000 });
+  } catch {}
 }
 
 /** Start a minimal HTTP server that serves docs/ so the dashboard works on the local network. */
@@ -446,6 +471,14 @@ async function runSeatMap(page, dialogs) {
   if (exitCode === 1 && Date.now() >= deadline) {
     log('stop time reached, giving up.');
     writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Stop time reached, giving up', logType: 'warn' });
+  }
+  // If we exited without booking (e.g. --once with no open registration),
+  // mark as idle so the dashboard doesn't keep showing "running".
+  if (exitCode === 1) {
+    const cur = readStatus();
+    const finalLog = [...(cur.log || []), { time: new Date().toISOString(), msg: 'Bot exited — registration not open yet. Will retry at next scheduled run.', type: 'info' }];
+    fs.writeFileSync(STATUS_FILE, JSON.stringify({ ...cur, state: 'idle', stoppedAt: new Date().toISOString(), log: finalLog, updatedAt: new Date().toISOString() }, null, 2));
+    pushStatusSync();
   }
   await browser.close().catch(() => {});
   process.exit(exitCode);

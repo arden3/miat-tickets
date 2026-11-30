@@ -3,3 +3,4 @@ logs/
 shots/
 *.log
 package-lock.json
+.env
