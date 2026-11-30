@@ -1,13 +1,19 @@
 {
-  "state": "idle",
-  "startedAt": null,
+  "state": "starting",
+  "startedAt": "2026-11-30T06:44:28.128Z",
   "stoppedAt": null,
   "totalAttempts": 0,
   "lastAttemptAt": null,
   "lastAttemptResult": null,
-  "currentIntervalS": null,
+  "currentIntervalS": 180,
   "nextAttemptAt": null,
   "result": null,
-  "log": [],
-  "updatedAt": null
+  "log": [
+    {
+      "time": "2026-11-30T06:44:28.129Z",
+      "msg": "Bot started. Seats: 6A",
+      "type": "info"
+    }
+  ],
+  "updatedAt": "2026-11-30T06:44:28.129Z"
 }
