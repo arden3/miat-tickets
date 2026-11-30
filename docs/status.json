@@ -1,5 +1,5 @@
 {
-  "state": "starting",
+  "state": "running",
   "startedAt": "2026-11-30T06:44:28.128Z",
   "stoppedAt": null,
   "totalAttempts": 0,
@@ -13,7 +13,12 @@
       "time": "2026-11-30T06:44:28.129Z",
       "msg": "Bot started. Seats: 6A",
       "type": "info"
+    },
+    {
+      "time": "2026-11-30T06:44:28.620Z",
+      "msg": "Will stop at 14:44:28 if not successful",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-11-30T06:44:28.129Z"
+  "updatedAt": "2026-11-30T06:44:28.620Z"
 }
