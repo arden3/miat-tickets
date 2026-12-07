@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:00:10.063Z",
-      "msg": "Next attempt in 178s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:03:07.757Z",
-      "msg": "Login attempt #2…",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:03:08.757Z",
       "msg": "Registration not open yet",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:38:46.034Z",
       "msg": "1F failed (grabbed by someone else?), reloading…",
       "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:38:47.105Z",
+      "msg": "Seat 2A: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:38:47.118Z",
+      "msg": "Trying to reserve seat 2A…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:38:46.034Z"
+  "updatedAt": "2026-12-07T07:38:47.118Z"
 }
