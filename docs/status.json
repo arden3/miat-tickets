@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:12:12.920Z",
-      "msg": "Login attempt #5…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:12:14.258Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:12:14.282Z",
       "msg": "Next attempt in 180s",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:39:00.817Z",
       "msg": "Trying to reserve seat 3A…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:39:06.106Z",
+      "msg": "Error on 3A: locator.waitFor: Timeout 5000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-07T07:39:06.131Z",
+      "msg": "3A failed (grabbed by someone else?), reloading…",
+      "type": "warn"
     }
   ],
-  "updatedAt": "2026-12-07T07:39:00.817Z"
+  "updatedAt": "2026-12-07T07:39:06.131Z"
 }
