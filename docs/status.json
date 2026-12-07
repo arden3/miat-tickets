@@ -10,26 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:06:07.894Z",
-      "msg": "Next attempt in 181s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:09:09.181Z",
-      "msg": "Login attempt #4…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:09:10.400Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:09:10.426Z",
-      "msg": "Next attempt in 182s",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:12:12.920Z",
       "msg": "Login attempt #5…",
       "type": "info"
@@ -258,7 +238,27 @@
       "time": "2026-12-07T07:38:53.377Z",
       "msg": "Trying to reserve seat 2F…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:38:58.597Z",
+      "msg": "Error on 2F: locator.waitFor: Timeout 5000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-07T07:38:58.638Z",
+      "msg": "2F failed (grabbed by someone else?), reloading…",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:39:00.652Z",
+      "msg": "Seat 3A: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:39:00.817Z",
+      "msg": "Trying to reserve seat 3A…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:38:53.377Z"
+  "updatedAt": "2026-12-07T07:39:00.817Z"
 }
