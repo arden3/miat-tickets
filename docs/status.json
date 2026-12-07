@@ -28,7 +28,17 @@
       "time": "2026-12-07T08:24:55.114Z",
       "msg": "Logged in — seat map loaded, scanning BC seats…",
       "type": "success"
+    },
+    {
+      "time": "2026-12-07T08:24:55.264Z",
+      "msg": "Seat 6F: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T08:24:55.276Z",
+      "msg": "Trying to reserve seat 6F…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T08:24:55.114Z"
+  "updatedAt": "2026-12-07T08:24:55.276Z"
 }
