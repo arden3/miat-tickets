@@ -1,13 +1,16 @@
 {
-  "state": "running",
+  "state": "success",
   "startedAt": "2026-12-07T08:24:46.266Z",
-  "stoppedAt": null,
+  "stoppedAt": "2026-12-07T08:24:59.649Z",
   "totalAttempts": 1,
   "lastAttemptAt": "2026-12-07T08:24:47.744Z",
   "lastAttemptResult": "logged-in",
   "currentIntervalS": 180,
   "nextAttemptAt": null,
-  "result": null,
+  "result": {
+    "seat": "6F",
+    "at": "2026-12-07T08:24:59.649Z"
+  },
   "log": [
     {
       "time": "2026-12-07T08:24:46.269Z",
@@ -48,7 +51,12 @@
       "time": "2026-12-07T08:24:55.741Z",
       "msg": "Popup 2: luggage question — pressing No…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T08:24:59.651Z",
+      "msg": "✅ BOOKED: seat 6F",
+      "type": "success"
     }
   ],
-  "updatedAt": "2026-12-07T08:24:55.741Z"
+  "updatedAt": "2026-12-07T08:24:59.651Z"
 }
