@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:39:20.026Z",
-      "msg": "Error on 1C: locator.waitFor: Timeout 5000ms exceeded.",
-      "type": "error"
-    },
-    {
-      "time": "2026-12-07T07:39:20.058Z",
-      "msg": "1C failed (grabbed by someone else?), reloading…",
-      "type": "warn"
-    },
-    {
       "time": "2026-12-07T07:39:22.306Z",
       "msg": "Seat 1D: free",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:40:46.176Z",
       "msg": "1C failed (grabbed by someone else?), reloading…",
       "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:40:47.200Z",
+      "msg": "Seat 1D: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:40:47.211Z",
+      "msg": "Trying to reserve seat 1D…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:40:46.176Z"
+  "updatedAt": "2026-12-07T07:40:47.211Z"
 }
