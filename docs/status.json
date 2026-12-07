@@ -248,7 +248,17 @@
       "time": "2026-12-07T07:38:33.941Z",
       "msg": "Trying to reserve seat 1A…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:38:39.098Z",
+      "msg": "Error on 1A: locator.waitFor: Timeout 5000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-07T07:38:39.107Z",
+      "msg": "1A failed (grabbed by someone else?), reloading…",
+      "type": "warn"
     }
   ],
-  "updatedAt": "2026-12-07T07:38:33.941Z"
+  "updatedAt": "2026-12-07T07:38:39.107Z"
 }
