@@ -38,7 +38,12 @@
       "time": "2026-12-07T08:24:55.276Z",
       "msg": "Trying to reserve seat 6F…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T08:24:55.487Z",
+      "msg": "Popup 1: dangerous goods disclaimer — ticking checkbox…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T08:24:55.276Z"
+  "updatedAt": "2026-12-07T08:24:55.487Z"
 }
