@@ -4,7 +4,7 @@
   "stoppedAt": null,
   "totalAttempts": 1,
   "lastAttemptAt": "2026-12-07T08:24:47.744Z",
-  "lastAttemptResult": null,
+  "lastAttemptResult": "logged-in",
   "currentIntervalS": 180,
   "nextAttemptAt": null,
   "result": null,
@@ -23,7 +23,12 @@
       "time": "2026-12-07T08:24:47.746Z",
       "msg": "Login attempt #1…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T08:24:55.114Z",
+      "msg": "Logged in — seat map loaded, scanning BC seats…",
+      "type": "success"
     }
   ],
-  "updatedAt": "2026-12-07T08:24:47.746Z"
+  "updatedAt": "2026-12-07T08:24:55.114Z"
 }
