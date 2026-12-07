@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:00:05.028Z",
-      "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:00:06.482Z",
-      "msg": "Will stop at 18:00:00 if not successful",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:00:07.637Z",
       "msg": "Login attempt #1…",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:38:39.107Z",
       "msg": "1A failed (grabbed by someone else?), reloading…",
       "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:38:40.863Z",
+      "msg": "Seat 1F: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:38:40.873Z",
+      "msg": "Trying to reserve seat 1F…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:38:39.107Z"
+  "updatedAt": "2026-12-07T07:38:40.873Z"
 }
