@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:38:58.597Z",
-      "msg": "Error on 2F: locator.waitFor: Timeout 5000ms exceeded.",
-      "type": "error"
-    },
-    {
-      "time": "2026-12-07T07:38:58.638Z",
-      "msg": "2F failed (grabbed by someone else?), reloading…",
-      "type": "warn"
-    },
-    {
       "time": "2026-12-07T07:39:00.652Z",
       "msg": "Seat 3A: free",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:40:26.073Z",
       "msg": "2F failed (grabbed by someone else?), reloading…",
       "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:40:27.165Z",
+      "msg": "Seat 3A: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:40:27.192Z",
+      "msg": "Trying to reserve seat 3A…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:40:26.073Z"
+  "updatedAt": "2026-12-07T07:40:27.192Z"
 }
