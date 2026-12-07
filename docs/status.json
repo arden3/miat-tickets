@@ -1,39 +1,19 @@
 {
-  "state": "running",
-  "startedAt": "2026-12-07T07:47:03.058Z",
+  "state": "starting",
+  "startedAt": "2026-12-07T07:58:01.122Z",
   "stoppedAt": null,
-  "totalAttempts": 1,
-  "lastAttemptAt": "2026-12-07T07:47:05.935Z",
-  "lastAttemptResult": "closed",
-  "currentIntervalS": 120,
-  "nextAttemptAt": "2026-12-07T07:49:15.156Z",
+  "totalAttempts": 0,
+  "lastAttemptAt": null,
+  "lastAttemptResult": null,
+  "currentIntervalS": 60,
+  "nextAttemptAt": null,
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:47:03.062Z",
+      "time": "2026-12-07T07:58:01.126Z",
       "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:47:04.575Z",
-      "msg": "Will stop at 18:00:00 if not successful",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:47:05.941Z",
-      "msg": "Login attempt #1…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:47:13.784Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:47:13.873Z",
-      "msg": "Next attempt in 121s",
       "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T07:47:13.873Z"
+  "updatedAt": "2026-12-07T07:58:01.126Z"
 }
