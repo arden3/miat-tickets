@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:36:31.225Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:36:31.252Z",
-      "msg": "Next attempt in 120s",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:38:31.743Z",
       "msg": "Login attempt #15…",
       "type": "info"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:39:52.417Z",
       "msg": "Trying to reserve seat 3D…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:39:58.112Z",
+      "msg": "Error on 3D: locator.waitFor: Timeout 5000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-07T07:39:58.442Z",
+      "msg": "3D failed (grabbed by someone else?), reloading…",
+      "type": "warn"
     }
   ],
-  "updatedAt": "2026-12-07T07:39:52.417Z"
+  "updatedAt": "2026-12-07T07:39:58.442Z"
 }
