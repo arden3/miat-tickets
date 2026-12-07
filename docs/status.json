@@ -43,7 +43,12 @@
       "time": "2026-12-07T08:24:55.487Z",
       "msg": "Popup 1: dangerous goods disclaimer — ticking checkbox…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T08:24:55.741Z",
+      "msg": "Popup 2: luggage question — pressing No…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-07T08:24:55.487Z"
+  "updatedAt": "2026-12-07T08:24:55.741Z"
 }
