@@ -10,16 +10,6 @@
   "result": null,
   "log": [
     {
-      "time": "2026-12-07T07:39:52.394Z",
-      "msg": "Seat 3D: free",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-07T07:39:52.417Z",
-      "msg": "Trying to reserve seat 3D…",
-      "type": "info"
-    },
-    {
       "time": "2026-12-07T07:39:58.112Z",
       "msg": "Error on 3D: locator.waitFor: Timeout 5000ms exceeded.",
       "type": "error"
@@ -258,7 +248,17 @@
       "time": "2026-12-07T07:41:13.245Z",
       "msg": "Trying to reserve seat 3D…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-07T07:41:18.390Z",
+      "msg": "Error on 3D: locator.waitFor: Timeout 5000ms exceeded.",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-07T07:41:18.407Z",
+      "msg": "3D failed (grabbed by someone else?), reloading…",
+      "type": "warn"
     }
   ],
-  "updatedAt": "2026-12-07T07:41:13.245Z"
+  "updatedAt": "2026-12-07T07:41:18.407Z"
 }
