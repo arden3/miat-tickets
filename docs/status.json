@@ -1,7 +1,7 @@
 {
-  "state": "running",
+  "state": "no-seats",
   "startedAt": "2026-12-07T07:00:05.025Z",
-  "stoppedAt": null,
+  "stoppedAt": "2026-12-07T07:42:45.448Z",
   "totalAttempts": 15,
   "lastAttemptAt": "2026-12-07T07:38:31.739Z",
   "lastAttemptResult": "logged-in",
@@ -9,11 +9,6 @@
   "nextAttemptAt": "2026-12-07T07:38:31.545Z",
   "result": null,
   "log": [
-    {
-      "time": "2026-12-07T07:41:18.390Z",
-      "msg": "Error on 3D: locator.waitFor: Timeout 5000ms exceeded.",
-      "type": "error"
-    },
     {
       "time": "2026-12-07T07:41:18.407Z",
       "msg": "3D failed (grabbed by someone else?), reloading…",
@@ -258,7 +253,12 @@
       "time": "2026-12-07T07:42:43.937Z",
       "msg": "3D failed (grabbed by someone else?), reloading…",
       "type": "warn"
+    },
+    {
+      "time": "2026-12-07T07:42:45.454Z",
+      "msg": "All 12 BC seats are taken or blocked",
+      "type": "warn"
     }
   ],
-  "updatedAt": "2026-12-07T07:42:43.937Z"
+  "updatedAt": "2026-12-07T07:42:45.454Z"
 }
