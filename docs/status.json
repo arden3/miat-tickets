@@ -2,18 +2,13 @@
   "state": "running",
   "startedAt": "2026-12-14T07:00:23.512Z",
   "stoppedAt": null,
-  "totalAttempts": 16,
-  "lastAttemptAt": "2026-12-14T07:31:43.351Z",
+  "totalAttempts": 17,
+  "lastAttemptAt": "2026-12-14T07:32:47.561Z",
   "lastAttemptResult": "closed",
   "currentIntervalS": 60,
   "nextAttemptAt": "2026-12-14T07:32:47.487Z",
   "result": null,
   "log": [
-    {
-      "time": "2026-12-14T07:00:23.512Z",
-      "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
-      "type": "info"
-    },
     {
       "time": "2026-12-14T07:00:23.756Z",
       "msg": "Will stop at 18:00:00 if not successful",
@@ -258,7 +253,12 @@
       "time": "2026-12-14T07:31:48.595Z",
       "msg": "Next attempt in 59s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-14T07:32:47.561Z",
+      "msg": "Login attempt #17…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-14T07:31:48.595Z"
+  "updatedAt": "2026-12-14T07:32:47.561Z"
 }
