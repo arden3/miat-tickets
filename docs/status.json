@@ -53,7 +53,12 @@
       "time": "2026-12-14T06:25:44.912Z",
       "msg": "Login attempt #3…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-14T06:26:07.403Z",
+      "msg": "Registration not open yet",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-14T06:25:44.911Z"
+  "updatedAt": "2026-12-14T06:26:07.403Z"
 }
