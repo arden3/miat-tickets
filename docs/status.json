@@ -1,99 +1,54 @@
 {
   "state": "running",
-  "startedAt": "2026-12-14T06:13:39.400Z",
+  "startedAt": "2026-12-14T06:42:52.482Z",
   "stoppedAt": null,
-  "totalAttempts": 5,
-  "lastAttemptAt": "2026-12-14T06:36:19.152Z",
+  "totalAttempts": 2,
+  "lastAttemptAt": "2026-12-14T06:48:00.607Z",
   "lastAttemptResult": "closed",
   "currentIntervalS": 300,
-  "nextAttemptAt": "2026-12-14T06:41:23.637Z",
+  "nextAttemptAt": "2026-12-14T06:53:06.430Z",
   "result": null,
   "log": [
     {
-      "time": "2026-12-14T06:13:39.729Z",
+      "time": "2026-12-14T06:42:52.483Z",
       "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:13:50.728Z",
+      "time": "2026-12-14T06:42:52.717Z",
       "msg": "Will stop at 18:00:00 if not successful",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:14:25.462Z",
+      "time": "2026-12-14T06:42:52.809Z",
       "msg": "Login attempt #1…",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:14:54.937Z",
+      "time": "2026-12-14T06:42:57.535Z",
       "msg": "Registration not open yet",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:14:59.461Z",
-      "msg": "Next attempt in 302s",
+      "time": "2026-12-14T06:42:57.548Z",
+      "msg": "Next attempt in 303s",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:20:06.584Z",
+      "time": "2026-12-14T06:48:00.608Z",
       "msg": "Login attempt #2…",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:20:19.276Z",
+      "time": "2026-12-14T06:48:05.294Z",
       "msg": "Registration not open yet",
       "type": "info"
     },
     {
-      "time": "2026-12-14T06:20:19.568Z",
+      "time": "2026-12-14T06:48:05.306Z",
       "msg": "Next attempt in 301s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:25:44.912Z",
-      "msg": "Login attempt #3…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:26:07.403Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:26:09.621Z",
-      "msg": "Next attempt in 299s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:31:10.734Z",
-      "msg": "Login attempt #4…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:31:20.208Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:31:20.423Z",
-      "msg": "Next attempt in 298s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:36:19.164Z",
-      "msg": "Login attempt #5…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:36:24.593Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-14T06:36:24.687Z",
-      "msg": "Next attempt in 299s",
       "type": "info"
     }
   ],
-  "updatedAt": "2026-12-14T06:36:24.687Z"
+  "updatedAt": "2026-12-14T06:48:05.306Z"
 }
