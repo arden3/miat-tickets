@@ -1,4 +1,4 @@
-# Launched by Task Scheduler every Monday 15:00. Runs the seat bot with the
+# Launched by Task Scheduler every Monday 14:00. Runs the seat bot with the
 # time-of-day interval schedule and gives up at 18:00. Output goes to logs\.
 $ErrorActionPreference = 'Continue'
 Set-Location -LiteralPath $PSScriptRoot

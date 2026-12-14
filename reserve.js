@@ -24,7 +24,7 @@
  *   --headed                 show the browser window
  *   --browser msedge|chrome|chromium   (default msedge, falls back to the others)
  *   --max-hours 48           give up after this long (default 48)
- *   --schedule               interval by time of day: 3 min until 15:30, 2 min 15:30-16:00, 1 min after 16:00
+ *   --schedule               interval by time of day: 5 min until 15:00, 2 min until 15:30, 1 min until 16:00, 30 s after
  *   --stop-at 18:00          give up at this local time today (exit code 4)
  */
 const { chromium } = require('playwright');
@@ -67,14 +67,14 @@ const SCHEDULE = flag('schedule'); // time-of-day dependent interval (see interv
 
 /**
  * --schedule mode (local time):
- *   before 15:30 -> 180 s,   15:30-16:00 -> 120 s,   16:00 onward -> 60 s
+ *   before 15:00 -> 300 s,   15:00-15:30 -> 120 s,   15:30-16:00 -> 60 s,   16:00 onward -> 30 s
  */
 function intervalForNow(d = new Date()) {
   const m = d.getHours() * 60 + d.getMinutes();
   if (m >= 16 * 60) return 30;
   if (m >= 15 * 60 + 30) return 60;
   if (m >= 15 * 60) return 120;
-  return 180;
+  return 300;
 }
 
 /** Today's HH:MM as an epoch ms (null if unset/invalid). */
