@@ -2,8 +2,8 @@
   "state": "running",
   "startedAt": "2026-12-14T07:00:23.512Z",
   "stoppedAt": null,
-  "totalAttempts": 12,
-  "lastAttemptAt": "2026-12-14T07:23:23.886Z",
+  "totalAttempts": 13,
+  "lastAttemptAt": "2026-12-14T07:25:27.671Z",
   "lastAttemptResult": "closed",
   "currentIntervalS": 120,
   "nextAttemptAt": "2026-12-14T07:25:27.603Z",
@@ -198,7 +198,12 @@
       "time": "2026-12-14T07:23:29.121Z",
       "msg": "Next attempt in 118s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-14T07:25:27.672Z",
+      "msg": "Login attempt #13…",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-14T07:23:29.121Z"
+  "updatedAt": "2026-12-14T07:25:27.672Z"
 }
