@@ -278,9 +278,9 @@ function gitRemoteUrl() {
   try { const { execSync } = require('child_process'); return execSync('git remote get-url origin', { cwd: __dirname, stdio: 'pipe' }).toString().trim(); } catch { return ''; }
 }
 
-async function shot(page, name) {
+async function shot(page, name, { fullPage = true, timeout = 5000 } = {}) {
   const f = path.join(SHOTS, `${name}.png`);
-  await page.screenshot({ path: f, fullPage: true }).catch(() => {});
+  await page.screenshot({ path: f, fullPage, timeout }).catch(() => {});
   return f;
 }
 
@@ -303,7 +303,7 @@ async function launch() {
 }
 
 // ------------------------------------------------------------------ steps ----
-const STABLE_MS = 4000; // seat map must stay up this long to count as really open
+const STABLE_MS = 3500; // seat map must stay up >3s without bouncing back to count as really open
 
 /** Text of any showToast("...") call in inline scripts (the site's error messages). */
 async function siteMessage(page) {
@@ -314,7 +314,7 @@ async function siteMessage(page) {
   return out.join(' / ');
 }
 
-/** Try to log in. Returns 'seatmap' | 'closed' | 'other'. */
+/** Try to log in. Returns 'seatmap' | 'flashed' | 'closed' | 'other'. */
 async function tryLogin(page) {
   // domcontentloaded is enough — we only need the form/seat-map to be in the DOM.
   // Generous 60 s timeout to handle slow connections.
@@ -328,28 +328,57 @@ async function tryLogin(page) {
   ]);
   await page.waitForLoadState('domcontentloaded', { timeout: 60000 }).catch(() => {});
 
-  // Near opening time the site flashes the seat map for ~0.5 s, then bounces back to the
-  // login form with the "wait for registration" error. Only trust the map once it stays up.
+  // Near opening time the site flashes the seat map for ~0.5-2 s, then bounces back to the
+  // login form with the "wait for registration" error. Only trust the map once it stays up
+  // continuously for STABLE_MS (>3s) with no "not open" toast.
   // `stale` = the pre-submit login page is still showing (the marker set before the click is
   // still there), i.e. the server hasn't answered yet; that must not be read as "closed".
   const probe = () => page.evaluate(() => ({
+    err: false,
     map: document.querySelectorAll('#seatmap1 td[title]').length > 0,
     form: !!document.getElementById('firstname'),
+    boardingPass: /BOARDING PASS/i.test((document.body && document.body.innerText) || ''),
     stale: !!window.__miatPre,
-  })).catch(() => ({ map: false, form: false, stale: false }));
+  })).catch(() => ({ err: true, map: false, form: false, boardingPass: false, stale: false }));
+
   const t0 = Date.now();
-  let mapSince = null, formSince = null, noneSince = null;
-  while (Date.now() - t0 < 20000) {
-    const { map, form, stale } = await probe();
+  let mapSince = null, mapLostSince = null, formSince = null, noneSince = null;
+  let sawFlash = false;
+  // Extend loop deadline while actively verifying a visible seat map so a late load isn't cut off.
+  while (Date.now() - t0 < 20000 || (mapSince && Date.now() - mapSince < STABLE_MS + 3000)) {
+    const { err, map, form, boardingPass, stale } = await probe();
+    if (err) { await sleep(250); continue; } // transient error mid-navigation: ignore
     const now = Date.now();
     const freshForm = form && (!stale || now - t0 >= 8000);
+
+    if (boardingPass) return 'other';
+
     if (map) {
-      formSince = noneSince = null;
+      formSince = noneSince = mapLostSince = null;
       mapSince = mapSince ?? now;
-      if (now - mapSince >= STABLE_MS) return 'seatmap';
+      if (now - mapSince >= STABLE_MS) {
+        const msg = await siteMessage(page);
+        if (/online check message|цахим бүртгэлийн мессеж/i.test(msg)) {
+          log(`  seat map still has closed error (${msg}) - not open yet`);
+          sawFlash = true;
+          break;
+        }
+        return 'seatmap';
+      }
     } else if (mapSince) {
-      log('  seat map appeared then closed - registration not really open');
-      break;
+      // Seat map vanished: if we're back on the login form, it definitely bounced back.
+      // Otherwise tolerate brief nav hiccups up to 1s before declaring a flash/bounce.
+      if (form) {
+        log('  seat map appeared then bounced back to login - registration not really open');
+        sawFlash = true;
+        break;
+      }
+      mapLostSince = mapLostSince ?? now;
+      if (now - mapLostSince >= 1000) {
+        log('  seat map appeared then closed - registration not really open');
+        sawFlash = true;
+        break;
+      }
     } else if (freshForm) {
       noneSince = null;
       formSince = formSince ?? now;
@@ -359,13 +388,13 @@ async function tryLogin(page) {
     } else {
       formSince = null;
       noneSince = noneSince ?? now;
-      if (now - noneSince >= 5000) return 'other';
+      if (now - noneSince >= 10000) return 'other';
     }
     await sleep(250);
   }
   const msg = await siteMessage(page);
   if (msg) log(`  site says: ${msg}`);
-  return 'closed';
+  return sawFlash ? 'flashed' : 'closed';
 }
 
 /** Is this seat clickable right now? */
@@ -379,65 +408,122 @@ async function seatState(page, seat) {
 
 /**
  * Click `seat`, Register, tick checkbox, Continue, then "No".
- * Returns 'done' | 'dry-run' | 'failed'.
+ * Returns 'done' | 'dry-run' | 'bounced-login' | 'failed'.
  */
 async function reserveSeat(page, seat, dialogs) {
   const td = page.locator(`#seatmap1 td[title="${seat}"]`).first();
-  await td.scrollIntoViewIfNeeded();
-  await td.click();
+  await td.scrollIntoViewIfNeeded({ timeout: 5000 });
+  await td.click({ timeout: 5000 });
 
   // The page writes "SEAT: 1A" into #seatname when the selection took.
+  // If someone already reserved it or it isn't selectable, #seatname won't show this seat.
   const picked = await page
-    .waitForFunction((s) => document.getElementById('seatname').innerText.includes(s), seat, { timeout: 3000 })
+    .waitForFunction(
+      (s) => {
+        const el = document.getElementById('seatname');
+        return !!(el && new RegExp(`\\b${s}\\b`, 'i').test(el.innerText || el.textContent || ''));
+      },
+      seat,
+      { timeout: 3000 }
+    )
     .then(() => true, () => false);
   if (!picked) {
-    log(`  click on ${seat} did not select it`);
+    log(`  click on ${seat} did not select it (already taken or unselectable)`);
     return 'failed';
   }
   log(`  selected ${seat}`);
 
   // Register
-  await page.locator('button.mybutton', { hasText: 'Register' }).first().click();
+  await page.locator('button.mybutton', { hasText: 'Register' }).first().click({ timeout: 10000 });
   const m1 = page.locator('#myModal');
   await m1.waitFor({ state: 'visible', timeout: 10000 });
   log('  popup 1: carriage / dangerous goods disclaimer');
   writeStatus({ logMsg: 'Popup 1: dangerous goods disclaimer — ticking checkbox…' });
-  await shot(page, 'popup1_disclaimer');
+  await shot(page, 'popup1_disclaimer', { fullPage: false, timeout: 2000 });
 
   // Checkbox + Continue (button text is "Үргэлжлүүлэх")
-  await page.check('#agree');
-  await m1.locator('button.mybutton').click();
+  await page.check('#agree', { timeout: 5000 });
+  await m1.locator('button.mybutton').first().click({ timeout: 10000 });
 
   // Popup 2: luggage question  [Yes] [No]
   const m2 = page.locator('#myModal2');
   await m2.waitFor({ state: 'visible', timeout: 10000 });
   log('  popup 2: luggage question');
   writeStatus({ logMsg: 'Popup 2: luggage question — pressing No…' });
-  await shot(page, 'popup2_luggage');
+  await shot(page, 'popup2_luggage', { fullPage: false, timeout: 2000 });
 
-  const noBtn = m2.locator('button.mybutton', { hasText: /\(No\)/ });
+  const noBtn = m2.locator('button.mybutton', { hasText: /\(No\)/ }).first();
   if (DRY_RUN) {
     log('  --dry-run: NOT pressing "No". Stopping here (nothing was submitted).');
     return 'dry-run';
   }
 
   const before = dialogs.length;
-  const nav = page.waitForURL((u) => !/seat_map\.php/.test(u.href), { timeout: 20000 }).then(() => true, () => false);
-  await noBtn.click();
-  const navigated = await nav;
-  await page.waitForLoadState('load').catch(() => {});
+  // Mark pre-click page so we immediately detect a reload/bounce back to seat_map.php
+  // instead of waiting 20s for the URL to change.
+  await page.evaluate(() => { window.__miatSubmitting = true; }).catch(() => {});
+  await noBtn.click({ timeout: 10000 });
+
+  const submitStart = Date.now();
+  let outcome = 'timeout';
+  while (Date.now() - submitStart < 25000) {
+    const st = await page.evaluate(() => {
+      const m2el = document.getElementById('myModal2');
+      const cs = m2el && getComputedStyle(m2el);
+      const rect = m2el && m2el.getBoundingClientRect();
+      const m2Vis = !!(m2el && cs.display !== 'none' && cs.visibility !== 'hidden' && rect.width > 0 && rect.height > 0);
+      const txt = (document.body && document.body.innerText) || '';
+      return {
+        err: false,
+        url: location.href,
+        sameDoc: !!window.__miatSubmitting,
+        m2Vis,
+        map: document.querySelectorAll('#seatmap1 td[title]').length > 0,
+        form: !!document.getElementById('firstname'),
+        boardingPass: /BOARDING PASS/i.test(txt),
+      };
+    }).catch(() => ({ err: true }));
+
+    if (st.err) { await sleep(200); continue; } // navigating
+    if (st.boardingPass) { outcome = 'boarding-pass'; break; }
+    if (st.form) { outcome = 'bounced-login'; break; }
+    // Reloaded back onto seat_map.php (someone else grabbed this seat!)
+    if (st.map && !st.sameDoc) { outcome = 'bounced-map'; break; }
+    // Still on same seat_map doc, modal closed after an alert/rejection (allow time for any POST nav)
+    if (st.map && st.sameDoc && !st.m2Vis && (dialogs.length > before || Date.now() - submitStart >= 4000)) {
+      outcome = 'bounced-map';
+      break;
+    }
+    // Left seat_map.php to some other non-login, non-boarding-pass page
+    if (!/seat_map\.php/i.test(st.url) && !st.map && Date.now() - submitStart >= 2000) {
+      outcome = 'other-url';
+      break;
+    }
+    await sleep(200);
+  }
+
+  await page.waitForLoadState('domcontentloaded', { timeout: 5000 }).catch(() => {});
   await shot(page, 'result');
-  fs.writeFileSync(path.join(SHOTS, 'result.html'), await page.content());
+  try { fs.writeFileSync(path.join(SHOTS, 'result.html'), await page.content()); } catch {}
 
   const newDialogs = dialogs.slice(before);
   if (newDialogs.length) log('  page alerts:', newDialogs.join(' | '));
-  log(`  final URL: ${page.url()}`);
+  log(`  after submit (${outcome}) -> URL: ${page.url()}`);
 
-  // Only count it as success if we really got a boarding pass for THIS seat.
-  const text = await page.evaluate(() => document.body.innerText).catch(() => '');
-  const ok = navigated && /BOARDING PASS/i.test(text) && new RegExp(`\\b${seat}\\b`).test(text);
-  if (!ok) log('  no boarding pass for this seat - treating as failed');
-  return ok ? 'done' : 'failed';
+  const text = await page.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  if (/BOARDING PASS/i.test(text)) {
+    const hasSeat = new RegExp(`\\b${seat}\\b`, 'i').test(text);
+    if (!hasSeat) log(`  boarding pass issued (seat text did not match ${seat}, treating as booked)`);
+    return 'done';
+  }
+  if (outcome === 'bounced-login') {
+    log('  bounced back to login page during submit');
+    return 'bounced-login';
+  }
+  const msg = await siteMessage(page);
+  if (msg) log(`  site says: ${msg}`);
+  log('  no boarding pass for this seat - treating as failed');
+  return 'failed';
 }
 
 /** Walk the priority list on the current seat map. */
@@ -450,26 +536,35 @@ async function runSeatMap(page, dialogs) {
     for (const seat of SEATS) {
       const st = await seatState(page, seat);
       log(`seat ${seat}: ${st}`);
-      if (st === 'missing') missing++;
+      if (st === 'missing') {
+        missing++;
+        // If any seat disappeared mid-scan, check whether the seat map itself vanished.
+        if (!(await page.locator('#seatmap1 td[title]').count())) return { res: 'lost-session' };
+        continue;
+      }
       writeStatus({ logMsg: `Seat ${seat}: ${st}`, logType: st === 'free' ? 'info' : 'warn' });
       if (st !== 'free') continue;
 
       writeStatus({ logMsg: `Trying to reserve seat ${seat}…` });
+      let res = 'failed';
       try {
-        const res = await reserveSeat(page, seat, dialogs);
+        res = await reserveSeat(page, seat, dialogs);
         if (res === 'done' || res === 'dry-run') return { res, seat };
       } catch (e) {
         log(`  error while reserving ${seat}: ${e.message.split('\n')[0]}`);
         writeStatus({ logMsg: `Error on ${seat}: ${e.message.split('\n')[0]}`, logType: 'error' });
       }
+      if (res === 'bounced-login') return { res: 'lost-session' };
+
       failures++;
       log(`  ${seat} did not go through, reloading seat map...`);
       writeStatus({ logMsg: `${seat} failed (grabbed by someone else?), reloading…`, logType: 'warn' });
-      await page.goto(`${BASE}/seat_map.php`, { waitUntil: 'load' }).catch(() => {});
+      await page.goto(`${BASE}/seat_map.php`, { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
+      await page.locator('#seatmap1 td[title]').first().waitFor({ state: 'attached', timeout: 4000 }).catch(() => {});
       if (!(await page.locator('#seatmap1 td[title]').count())) return { res: 'lost-session' };
     }
-    if (missing === SEATS.length) return { res: 'lost-session' }; // map vanished mid-scan
-    if (!failures) return { res: 'no-seat' }; // every seat was simply taken: nothing more to try
+    if (missing > 0) return { res: 'lost-session' }; // map partially/fully vanished mid-scan
+    if (!failures) return { res: 'no-seat' }; // every seat was genuinely present and taken/blocked
     log(`sweep ${sweep} had ${failures} failed attempt(s), sweeping again...`);
   }
   return { res: 'gave-up' }; // seats looked free but every attempt failed: keep polling, don't exit
@@ -536,6 +631,7 @@ async function runSeatMap(page, dialogs) {
       writeStatus({ lastAttemptResult: 'error', logMsg: `Login error: ${e.message.split('\n')[0]}`, logType: 'error' });
     }
 
+    let quickRetryS = null;
     if (state === 'seatmap') {
       log('LOGGED IN - registration is open, seat map loaded.');
       writeStatus({ lastAttemptResult: 'logged-in', logMsg: 'Logged in — seat map loaded, scanning BC seats…', logType: 'success' });
@@ -569,23 +665,34 @@ async function runSeatMap(page, dialogs) {
         await ctx.close();
         break;
       }
-      log(`stopped: ${res}`);
-      writeStatus({ logMsg: `Stopped unexpectedly: ${res}`, logType: 'error' });
+      log(`stopped: ${res} — retrying right away`);
+      writeStatus({ logMsg: `Bounced/interrupted (${res}) — retrying in 3s…`, logType: 'warn' });
+      quickRetryS = 3;
     } else if (state === 'other') {
-      const txt = await page.evaluate(() => document.body.innerText).catch(() => '');
+      const txt = await page.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
       const seatOnPass = (txt.match(/Seat:\s*(\w+)/i) || [])[1];
       if (/BOARDING PASS/i.test(txt)) {
         log(`already registered - boarding pass shows seat ${seatOnPass || '?'}. Cancel it on the site first to re-book.`);
-        writeStatus({ state: 'success', result: { seat: seatOnPass || '?', at: null }, logMsg: `Already registered — boarding pass shows seat ${seatOnPass || '?'}`, logType: 'warn' });
+        writeStatus({ state: 'success', stoppedAt: new Date().toISOString(), result: { seat: seatOnPass || '?', at: null }, logMsg: `Already registered — boarding pass shows seat ${seatOnPass || '?'}`, logType: 'warn' });
+        await shot(page, 'unexpected_page');
+        try { fs.writeFileSync(path.join(SHOTS, 'unexpected_page.html'), await page.content()); } catch {}
+        exitCode = 3;
+        await ctx.close();
+        break;
       }
-      log(`logged in but not on a seat map -> ${page.url()}`);
+      // Not a boarding pass (e.g. slow server / 502 / blank page): log it and keep polling!
+      log(`unexpected non-seatmap page -> ${page.url()} (will keep polling)`);
+      writeStatus({ lastAttemptResult: 'error', logMsg: `Unexpected page (${page.url()}) — retrying in 15s…`, logType: 'warn' });
       await shot(page, 'unexpected_page');
-      fs.writeFileSync(path.join(SHOTS, 'unexpected_page.html'), await page.content());
-      exitCode = 3;
-      await ctx.close();
-      break;
+      try { fs.writeFileSync(path.join(SHOTS, 'unexpected_page.html'), await page.content()); } catch {}
+      quickRetryS = 15;
+    } else if (state === 'flashed') {
+      log('seat map flashed then closed — registration opening soon, retrying in 15s');
+      writeStatus({ lastAttemptResult: 'closed', logMsg: 'Seat map flashed then closed — retrying in 15s…', logType: 'warn' });
+      quickRetryS = 15;
     } else if (state === 'error') {
-      // Network error already logged in the catch block above — just retry.
+      // Network error already logged in the catch block above — retry quickly.
+      quickRetryS = 15;
     } else {
       // state === 'closed': login bounced back to the form, registration not open yet.
       const msg = 'Registration not open yet' + (dialogs.length ? ` (${dialogs.join(' | ')})` : '');
@@ -597,7 +704,9 @@ async function runSeatMap(page, dialogs) {
     if (ONCE) break;
     const base = SCHEDULE ? intervalForNow() : INTERVAL_S;
     const jitter = SCHEDULE ? 3 : 10; // seconds, +-
-    let wait = Math.max(30, base + (Math.random() * 2 - 1) * jitter) * 1000;
+    let wait = quickRetryS != null
+      ? quickRetryS * 1000
+      : Math.max(30, base + (Math.random() * 2 - 1) * jitter) * 1000;
     if (Date.now() + wait >= deadline) {
       log('stop time reached, giving up.');
       writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Stop time reached (18:00), giving up', logType: 'warn' });
@@ -606,7 +715,7 @@ async function runSeatMap(page, dialogs) {
     }
     const nextAt = new Date(Date.now() + wait).toISOString();
     log(`next attempt in ${Math.round(wait / 1000)}s`);
-    writeStatus({ currentIntervalS: base, nextAttemptAt: nextAt, logMsg: `Next attempt in ${Math.round(wait / 1000)}s` });
+    writeStatus({ currentIntervalS: quickRetryS != null ? quickRetryS : base, nextAttemptAt: nextAt, logMsg: `Next attempt in ${Math.round(wait / 1000)}s` });
     await sleep(wait);
   }
 
