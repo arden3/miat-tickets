@@ -4,7 +4,7 @@
   "stoppedAt": null,
   "totalAttempts": 1,
   "lastAttemptAt": "2026-12-14T06:14:23.136Z",
-  "lastAttemptResult": null,
+  "lastAttemptResult": "closed",
   "currentIntervalS": 300,
   "nextAttemptAt": null,
   "result": null,
@@ -23,7 +23,12 @@
       "time": "2026-12-14T06:14:25.462Z",
       "msg": "Login attempt #1…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-14T06:14:54.937Z",
+      "msg": "Registration not open yet",
+      "type": "info"
     }
   ],
-  "updatedAt": "2026-12-14T06:14:25.462Z"
+  "updatedAt": "2026-12-14T06:14:54.937Z"
 }
