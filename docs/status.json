@@ -1,19 +1,17 @@
 {
-  "state": "running",
+  "state": "success",
   "startedAt": "2026-12-14T07:00:23.512Z",
-  "stoppedAt": null,
+  "stoppedAt": "2026-12-14T08:05:49.154Z",
   "totalAttempts": 51,
   "lastAttemptAt": "2026-12-14T08:05:40.369Z",
   "lastAttemptResult": "logged-in",
   "currentIntervalS": 30,
   "nextAttemptAt": "2026-12-14T08:05:40.302Z",
-  "result": null,
+  "result": {
+    "seat": "2A",
+    "at": "2026-12-14T08:05:49.154Z"
+  },
   "log": [
-    {
-      "time": "2026-12-14T07:54:43.382Z",
-      "msg": "Login attempt #37…",
-      "type": "info"
-    },
     {
       "time": "2026-12-14T07:54:48.803Z",
       "msg": "Registration not open yet",
@@ -258,7 +256,12 @@
       "time": "2026-12-14T08:05:47.567Z",
       "msg": "Popup 2: luggage question — pressing No…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-14T08:05:49.155Z",
+      "msg": "✅ BOOKED: seat 2A",
+      "type": "success"
     }
   ],
-  "updatedAt": "2026-12-14T08:05:47.567Z"
+  "updatedAt": "2026-12-14T08:05:49.155Z"
 }
