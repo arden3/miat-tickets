@@ -28,7 +28,7 @@
  *   --stop-at 18:00          give up at this local time today (exit code 4)
  */
 const { chromium } = require('playwright');
-const { execFile } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const { networkInterfaces } = require('os');
 const http = require('http');
 const fs = require('fs');
@@ -133,25 +133,112 @@ function writeStatus(fields) {
   pushStatus();
 }
 
-/** Fire-and-forget git commit + push of status.json (non-blocking, used mid-run). */
-function pushStatus() {
-  execFile('git', ['add', 'docs/status.json'], { cwd: __dirname }, (e) => {
-    if (e) return;
-    execFile('git', ['commit', '-m', 'status [skip ci]', '--allow-empty-message', '--no-verify'], { cwd: __dirname }, (e2) => {
-      if (e2 && !/nothing to commit/.test(e2.message || '')) return;
-      execFile('git', ['push'], { cwd: __dirname }, () => {});
+/** Run a git command asynchronously and return { ok, stdout, stderr }. */
+function gitAsync(args, timeout = 20000) {
+  return new Promise((resolve) => {
+    execFile('git', args, { cwd: __dirname, timeout }, (err, stdout = '', stderr = '') => {
+      resolve({ ok: !err, stdout: String(stdout), stderr: String(stderr || (err && err.message) || '') });
     });
   });
 }
 
-/** Synchronous push — used for the very last status write before process.exit(). */
-function pushStatusSync() {
+/** Run a git command synchronously and return { ok, stdout, stderr }. */
+function gitSync(args, timeout = 15000) {
   try {
-    const { execSync } = require('child_process');
-    execSync('git add docs/status.json', { cwd: __dirname, stdio: 'pipe' });
-    try { execSync('git commit -m "status [skip ci]"', { cwd: __dirname, stdio: 'pipe' }); } catch {}
-    execSync('git push', { cwd: __dirname, stdio: 'pipe', timeout: 15000 });
-  } catch {}
+    const stdout = execFileSync('git', args, { cwd: __dirname, stdio: 'pipe', timeout }).toString();
+    return { ok: true, stdout, stderr: '' };
+  } catch (err) {
+    const stdout = err.stdout ? err.stdout.toString() : '';
+    const stderr = (err.stderr ? err.stderr.toString() : '') || err.message || '';
+    return { ok: false, stdout, stderr };
+  }
+}
+
+const firstLine = (s) => (s || '').trim().split(/\r?\n/)[0] || 'unknown error';
+const isNothingToCommit = (r) => /nothing to commit|no changes added/i.test(`${r.stdout}\n${r.stderr}`);
+const isPushRejected = (r) => /rejected|non-fast-forward|fetch first/i.test(r.stderr);
+
+let pushTimer = null;
+let pushInFlight = false;
+let pushQueued = false;
+
+async function runPushStatus() {
+  pushInFlight = true;
+  pushQueued = false;
+  try {
+    const add = await gitAsync(['add', 'docs/status.json']);
+    if (!add.ok) { log(`  git add failed: ${firstLine(add.stderr)}`); return; }
+
+    const commit = await gitAsync(['commit', '--only', 'docs/status.json', '-m', 'status [skip ci]', '--no-verify']);
+    if (!commit.ok && !isNothingToCommit(commit)) {
+      log(`  git commit failed: ${firstLine(commit.stderr)}`);
+      return;
+    }
+
+    let push = await gitAsync(['push']);
+    if (!push.ok && isPushRejected(push)) {
+      log('  git push rejected (remote ahead) — rebasing onto origin...');
+      const pull = await gitAsync(['pull', '--rebase', '--autostash', '-X', 'theirs']);
+      if (!pull.ok) {
+        await gitAsync(['rebase', '--abort']);
+        log(`  git rebase failed: ${firstLine(pull.stderr)}`);
+        return;
+      }
+      push = await gitAsync(['push']);
+    }
+    if (!push.ok) log(`  git push failed: ${firstLine(push.stderr)}`);
+  } finally {
+    pushInFlight = false;
+    if (pushQueued) {
+      pushQueued = false;
+      pushStatus();
+    }
+  }
+}
+
+/** Debounced, serialized git commit + push of status.json (non-blocking, used mid-run). */
+function pushStatus() {
+  if (pushInFlight) { pushQueued = true; return; }
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { pushTimer = null; runPushStatus(); }, 250);
+}
+
+/** Synchronous push — used for the final status write before process.exit(). */
+function pushStatusSync() {
+  clearTimeout(pushTimer);
+  pushTimer = null;
+  pushQueued = false;
+  const add = gitSync(['add', 'docs/status.json']);
+  if (!add.ok) { log(`  git add failed: ${firstLine(add.stderr)}`); return; }
+
+  const commit = gitSync(['commit', '--only', 'docs/status.json', '-m', 'status [skip ci]', '--no-verify']);
+  if (!commit.ok && !isNothingToCommit(commit)) {
+    log(`  git commit failed: ${firstLine(commit.stderr)}`);
+    return;
+  }
+
+  let push = gitSync(['push']);
+  if (!push.ok && isPushRejected(push)) {
+    log('  git push rejected (remote ahead) — rebasing onto origin...');
+    const pull = gitSync(['pull', '--rebase', '--autostash', '-X', 'theirs'], 20000);
+    if (!pull.ok) {
+      gitSync(['rebase', '--abort']);
+      log(`  git rebase failed: ${firstLine(pull.stderr)}`);
+      return;
+    }
+    push = gitSync(['push']);
+  }
+  if (!push.ok) log(`  git push failed: ${firstLine(push.stderr)}`);
+}
+
+/** Wait for any in-flight async push to finish, then synchronously push the latest status. */
+async function flushStatus() {
+  clearTimeout(pushTimer);
+  pushTimer = null;
+  pushQueued = false;
+  const waitUntil = Date.now() + 10000;
+  while (pushInFlight && Date.now() < waitUntil) await sleep(100);
+  pushStatusSync();
 }
 
 /** Start a minimal HTTP server that serves docs/ so the dashboard works on the local network. */
@@ -418,6 +505,7 @@ async function runSeatMap(page, dialogs) {
     log('interrupted');
     writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Interrupted by user', logType: 'warn' });
     await browser.close().catch(() => {});
+    await flushStatus();
     process.exit(130);
   });
 
@@ -532,8 +620,8 @@ async function runSeatMap(page, dialogs) {
     const cur = readStatus();
     const finalLog = [...(cur.log || []), { time: new Date().toISOString(), msg: 'Bot exited — registration not open yet. Will retry at next scheduled run.', type: 'info' }];
     fs.writeFileSync(STATUS_FILE, JSON.stringify({ ...cur, state: 'idle', stoppedAt: new Date().toISOString(), log: finalLog, updatedAt: new Date().toISOString() }, null, 2));
-    pushStatusSync();
   }
   await browser.close().catch(() => {});
+  await flushStatus();
   process.exit(exitCode);
 })();
