@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Continue'
 Set-Location -LiteralPath $PSScriptRoot
 # Prevent the laptop from sleeping while the bot runs (a running task alone does not).
-Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
+Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(int f);'
 [void][Win32.Power]::SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
 New-Item -ItemType Directory -Force -Path logs | Out-Null
 $log = Join-Path 'logs' ("run-{0:yyyy-MM-dd}.log" -f (Get-Date))

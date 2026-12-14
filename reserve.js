@@ -71,8 +71,9 @@ const SCHEDULE = flag('schedule'); // time-of-day dependent interval (see interv
  */
 function intervalForNow(d = new Date()) {
   const m = d.getHours() * 60 + d.getMinutes();
-  if (m >= 16 * 60) return 60;
-  if (m >= 15 * 60 + 30) return 120;
+  if (m >= 16 * 60) return 30;
+  if (m >= 15 * 60 + 30) return 60;
+  if (m >= 15 * 60) return 120;
   return 180;
 }
 
@@ -215,6 +216,17 @@ async function launch() {
 }
 
 // ------------------------------------------------------------------ steps ----
+const STABLE_MS = 4000; // seat map must stay up this long to count as really open
+
+/** Text of any showToast("...") call in inline scripts (the site's error messages). */
+async function siteMessage(page) {
+  const html = await page.content().catch(() => '');
+  const out = [];
+  for (const s of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))
+    for (const t of s[1].matchAll(/showToast\((["'])([\s\S]*?)\1\)/g)) out.push(t[2].trim());
+  return out.join(' / ');
+}
+
 /** Try to log in. Returns 'seatmap' | 'closed' | 'other'. */
 async function tryLogin(page) {
   // domcontentloaded is enough — we only need the form/seat-map to be in the DOM.
@@ -222,16 +234,51 @@ async function tryLogin(page) {
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.fill('#firstname', USER);
   await page.fill('#sapnumber', SAP);
+  await page.evaluate(() => { window.__miatPre = true; }).catch(() => {});
   await Promise.all([
     page.waitForLoadState('domcontentloaded', { timeout: 60000 }).catch(() => {}),
     page.click('input[type=submit]'),
   ]);
   await page.waitForLoadState('domcontentloaded', { timeout: 60000 }).catch(() => {});
 
-  if (await page.locator('#seatmap1 td[title]').count()) return 'seatmap';
-  // Still on the login form (or bounced back to it) -> registration not open.
-  if (await page.locator('#firstname').count()) return 'closed';
-  return 'other';
+  // Near opening time the site flashes the seat map for ~0.5 s, then bounces back to the
+  // login form with the "wait for registration" error. Only trust the map once it stays up.
+  // `stale` = the pre-submit login page is still showing (the marker set before the click is
+  // still there), i.e. the server hasn't answered yet; that must not be read as "closed".
+  const probe = () => page.evaluate(() => ({
+    map: document.querySelectorAll('#seatmap1 td[title]').length > 0,
+    form: !!document.getElementById('firstname'),
+    stale: !!window.__miatPre,
+  })).catch(() => ({ map: false, form: false, stale: false }));
+  const t0 = Date.now();
+  let mapSince = null, formSince = null, noneSince = null;
+  while (Date.now() - t0 < 20000) {
+    const { map, form, stale } = await probe();
+    const now = Date.now();
+    const freshForm = form && (!stale || now - t0 >= 8000);
+    if (map) {
+      formSince = noneSince = null;
+      mapSince = mapSince ?? now;
+      if (now - mapSince >= STABLE_MS) return 'seatmap';
+    } else if (mapSince) {
+      log('  seat map appeared then closed - registration not really open');
+      break;
+    } else if (freshForm) {
+      noneSince = null;
+      formSince = formSince ?? now;
+      if (now - formSince >= 2000) break;
+    } else if (form) {
+      formSince = noneSince = null; // old page still up, waiting for the server
+    } else {
+      formSince = null;
+      noneSince = noneSince ?? now;
+      if (now - noneSince >= 5000) return 'other';
+    }
+    await sleep(250);
+  }
+  const msg = await siteMessage(page);
+  if (msg) log(`  site says: ${msg}`);
+  return 'closed';
 }
 
 /** Is this seat clickable right now? */
@@ -265,7 +312,7 @@ async function reserveSeat(page, seat, dialogs) {
   // Register
   await page.locator('button.mybutton', { hasText: 'Register' }).first().click();
   const m1 = page.locator('#myModal');
-  await m1.waitFor({ state: 'visible', timeout: 5000 });
+  await m1.waitFor({ state: 'visible', timeout: 10000 });
   log('  popup 1: carriage / dangerous goods disclaimer');
   writeStatus({ logMsg: 'Popup 1: dangerous goods disclaimer — ticking checkbox…' });
   await shot(page, 'popup1_disclaimer');
@@ -276,7 +323,7 @@ async function reserveSeat(page, seat, dialogs) {
 
   // Popup 2: luggage question  [Yes] [No]
   const m2 = page.locator('#myModal2');
-  await m2.waitFor({ state: 'visible', timeout: 5000 });
+  await m2.waitFor({ state: 'visible', timeout: 10000 });
   log('  popup 2: luggage question');
   writeStatus({ logMsg: 'Popup 2: luggage question — pressing No…' });
   await shot(page, 'popup2_luggage');
@@ -312,10 +359,11 @@ async function runSeatMap(page, dialogs) {
   // When that happens we re-sweep the whole list (fresh map) up to MAX_SWEEPS times.
   const MAX_SWEEPS = 3;
   for (let sweep = 1; sweep <= MAX_SWEEPS; sweep++) {
-    let failures = 0;
+    let failures = 0, missing = 0;
     for (const seat of SEATS) {
       const st = await seatState(page, seat);
       log(`seat ${seat}: ${st}`);
+      if (st === 'missing') missing++;
       writeStatus({ logMsg: `Seat ${seat}: ${st}`, logType: st === 'free' ? 'info' : 'warn' });
       if (st !== 'free') continue;
 
@@ -333,10 +381,11 @@ async function runSeatMap(page, dialogs) {
       await page.goto(`${BASE}/seat_map.php`, { waitUntil: 'load' }).catch(() => {});
       if (!(await page.locator('#seatmap1 td[title]').count())) return { res: 'lost-session' };
     }
-    if (!failures) break; // every seat was simply taken: nothing more to try
+    if (missing === SEATS.length) return { res: 'lost-session' }; // map vanished mid-scan
+    if (!failures) return { res: 'no-seat' }; // every seat was simply taken: nothing more to try
     log(`sweep ${sweep} had ${failures} failed attempt(s), sweeping again...`);
   }
-  return { res: 'no-seat' };
+  return { res: 'gave-up' }; // seats looked free but every attempt failed: keep polling, don't exit
 }
 
 // ------------------------------------------------------------------- main ----
