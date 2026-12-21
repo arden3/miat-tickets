@@ -1,79 +1,18 @@
 {
-  "state": "running",
-  "startedAt": "2026-12-21T06:04:50.019Z",
-  "stoppedAt": null,
-  "totalAttempts": 4,
-  "lastAttemptAt": "2026-12-21T06:20:06.818Z",
   "lastAttemptResult": "closed",
-<<<<<<< Updated upstream
-  "currentIntervalS": 300,
-  "nextAttemptAt": "2026-12-21T06:20:06.750Z",
-=======
-  "currentIntervalS": 301,
-  "nextAttemptAt": "2026-12-21T06:20:31.052Z",
->>>>>>> Stashed changes
-  "result": null,
+  "updatedAt": "2026-12-21T06:20:11.567Z",
   "log": [
     {
-      "time": "2026-12-21T06:04:50.021Z",
-      "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:04:50.349Z",
-      "msg": "Will stop at 18:00:00 if not successful",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:04:50.925Z",
-      "msg": "Login attempt #1…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:04:54.812Z",
+      "time": "2026-12-21T06:20:11.559Z",
       "msg": "Registration not open yet",
       "type": "info"
     },
     {
-      "time": "2026-12-21T06:04:54.821Z",
-      "msg": "Next attempt in 299s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:09:53.546Z",
-      "msg": "Login attempt #2…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:09:58.281Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:09:58.289Z",
-      "msg": "Next attempt in 301s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:14:59.271Z",
-      "msg": "Login attempt #3…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:15:03.998Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:15:04.006Z",
-      "msg": "Next attempt in 303s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:20:06.819Z",
-      "msg": "Login attempt #4…",
+      "time": "2026-12-21T06:20:11.567Z",
+      "msg": "Next attempt in 298s",
       "type": "info"
     }
   ],
-  "updatedAt": "2026-12-21T06:20:06.819Z"
+  "currentIntervalS": 300,
+  "nextAttemptAt": "2026-12-21T06:25:10.019Z"
 }
