@@ -1,8 +1,6 @@
 {
-  "totalAttempts": 10,
-  "lastAttemptAt": "2026-12-21T06:45:56.288Z",
-  "currentIntervalS": 302,
-  "updatedAt": "2026-12-21T06:45:59.371Z",
+  "lastAttemptResult": "closed",
+  "updatedAt": "2026-12-21T06:50:32.987Z",
   "log": [
     {
       "time": "2026-12-21T06:40:51.605Z",
@@ -33,15 +31,16 @@
       "time": "2026-12-21T06:45:59.371Z",
       "msg": "Next attempt in 302s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T06:50:32.987Z",
+      "msg": "Login attempt #10…",
+      "type": "info"
     }
   ],
 <<<<<<< Updated upstream
   "currentIntervalS": 300,
   "nextAttemptAt": "2026-12-21T06:50:32.907Z",
-  "totalAttempts": 9,
-  "lastAttemptAt": "2026-12-21T06:45:26.513Z"
-=======
-  "lastAttemptResult": "closed",
-  "nextAttemptAt": "2026-12-21T06:51:00.881Z"
->>>>>>> Stashed changes
+  "totalAttempts": 10,
+  "lastAttemptAt": "2026-12-21T06:50:32.986Z"
 }
