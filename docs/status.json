@@ -2,7 +2,7 @@
   "totalAttempts": 18,
   "lastAttemptAt": "2026-12-21T08:34:56.634Z",
   "currentIntervalS": 10,
-  "updatedAt": "2026-12-21T08:34:56.758Z",
+  "updatedAt": "2026-12-21T11:34:01.001Z",
   "log": [
     {
       "time": "2026-12-28T06:00:03.091Z",
@@ -88,8 +88,20 @@
       "time": "2026-12-21T08:34:56.758Z",
       "msg": "Next attempt in 10s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T11:34:00.988Z",
+      "msg": "Stop time reached, giving up",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-21T11:34:01.001Z",
+      "msg": "Bot exited — registration not open yet. Will retry at next scheduled run.",
+      "type": "info"
     }
   ],
   "lastAttemptResult": "error",
-  "nextAttemptAt": "2026-12-21T08:35:06.753Z"
+  "nextAttemptAt": "2026-12-21T08:35:06.753Z",
+  "state": "idle",
+  "stoppedAt": "2026-12-21T11:34:01.001Z"
 }
