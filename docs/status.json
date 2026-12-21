@@ -1,8 +1,8 @@
 {
   "totalAttempts": 4,
   "lastAttemptAt": "2026-12-21T08:14:53.579Z",
-  "currentIntervalS": 15,
-  "updatedAt": "2026-12-21T08:14:53.585Z",
+  "currentIntervalS": 16,
+  "updatedAt": "2026-12-21T08:14:58.984Z",
   "log": [
     {
       "time": "2026-12-21T08:04:05.100Z",
@@ -43,10 +43,29 @@
       "time": "2026-12-21T08:14:53.585Z",
       "msg": "Login attempt #4…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:14:58.924Z",
+      "msg": "Registration not open yet",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:14:58.984Z",
+      "msg": "Next attempt in 16s",
+      "type": "info"
     }
   ],
+<<<<<<< Updated upstream
   "currentIntervalS": 30,
   "nextAttemptAt": "2026-12-21T08:15:34.279Z",
   "totalAttempts": 77,
   "lastAttemptAt": "2026-12-21T08:14:56.125Z"
+=======
+  "lastAttemptResult": "closed",
+  "nextAttemptAt": "2026-12-21T08:15:14.626Z",
+  "state": "running",
+  "startedAt": "2026-12-21T08:13:46.432Z",
+  "stoppedAt": null,
+  "result": null
+>>>>>>> Stashed changes
 }
