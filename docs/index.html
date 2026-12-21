@@ -214,7 +214,10 @@ function startPbar(nextAtStr, intervalS) {
 }
 
 function render(s) {
-  const state = s.state || 'idle';
+  // Two machines pushing status at once can merge `state` out of the file; if it is missing but
+  // the file was written in the last 7 min (longest poll is 5 min), a bot is still running.
+  const fresh = s.updatedAt && Date.now() - new Date(s.updatedAt).getTime() < 7 * 60 * 1000;
+  const state = s.state || (fresh ? 'running' : 'idle');
   const info = STATES[state] || STATES.idle;
 
   // badge
