@@ -1,13 +1,25 @@
 {
   "totalAttempts": 9,
   "lastAttemptAt": "2026-12-21T06:40:51.592Z",
-  "currentIntervalS": 300,
-  "updatedAt": "2026-12-21T06:40:51.599Z",
+  "currentIntervalS": 301,
+  "updatedAt": "2026-12-21T06:40:54.926Z",
   "log": [
     {
       "time": "2026-12-21T06:40:51.605Z",
       "msg": "Login attempt #9…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T06:40:54.889Z",
+      "msg": "Registration not open yet",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T06:40:54.926Z",
+      "msg": "Next attempt in 301s",
+      "type": "info"
     }
-  ]
+  ],
+  "lastAttemptResult": "closed",
+  "nextAttemptAt": "2026-12-21T06:45:55.955Z"
 }
