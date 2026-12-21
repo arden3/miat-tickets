@@ -1,8 +1,8 @@
 {
-  "totalAttempts": 17,
-  "lastAttemptAt": "2026-12-21T08:18:43.803Z",
-  "currentIntervalS": 11,
-  "updatedAt": "2026-12-21T08:18:48.342Z",
+  "totalAttempts": 18,
+  "lastAttemptAt": "2026-12-21T08:34:56.634Z",
+  "currentIntervalS": 10,
+  "updatedAt": "2026-12-21T08:34:56.758Z",
   "log": [
     {
       "time": "2026-12-28T06:00:03.091Z",
@@ -73,8 +73,23 @@
       "time": "2026-12-21T08:18:48.342Z",
       "msg": "Next attempt in 11s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:34:56.636Z",
+      "msg": "Login attempt #18…",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:34:56.707Z",
+      "msg": "Login error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://ot.miat.com/",
+      "type": "error"
+    },
+    {
+      "time": "2026-12-21T08:34:56.758Z",
+      "msg": "Next attempt in 10s",
+      "type": "info"
     }
   ],
-  "lastAttemptResult": "closed",
-  "nextAttemptAt": "2026-12-21T08:18:59.275Z"
+  "lastAttemptResult": "error",
+  "nextAttemptAt": "2026-12-21T08:35:06.753Z"
 }
