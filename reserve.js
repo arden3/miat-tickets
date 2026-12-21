@@ -16,15 +16,16 @@
  *   node reserve.js --once               # single login attempt, no waiting loop
  *
  * Options:
- *   --user "Munkh-Erdene"    (or env MIAT_USER)
- *   --sap  9523546           (or env MIAT_SAP)
+ *   --user "<name>"          (or env MIAT_USER)
+ *   --sap  <sap-number>      (or env MIAT_SAP)
  *   --interval 180           seconds between login attempts (default 180, +-10 s jitter)
  *   --seats 1A,1F,...        override the seat priority list
  *   --dry-run                go through every step except the final "No" click
  *   --headed                 show the browser window
  *   --browser msedge|chrome|chromium   (default msedge, falls back to the others)
  *   --max-hours 48           give up after this long (default 48)
- *   --schedule               interval by time of day: 5 min until 15:00, 2 min until 15:30, 1 min until 16:00, 30 s after
+ *   --schedule               interval by time of day: 5 min until 15:00, 2 min until 15:30, 1 min until 15:55,
+ *                            15 s until 16:15, 10 s until 17:00, then 1 min
  *   --stop-at 18:00          give up at this local time today (exit code 4)
  */
 const { chromium } = require('playwright');
@@ -66,12 +67,16 @@ const STOP_AT = opt('stop-at', ''); // "HH:MM" local time today, e.g. 18:00
 const SCHEDULE = flag('schedule'); // time-of-day dependent interval (see intervalForNow)
 
 /**
- * --schedule mode (local time):
- *   before 15:00 -> 300 s,   15:00-15:30 -> 120 s,   15:30-16:00 -> 60 s,   16:00 onward -> 30 s
+ * --schedule mode (local time). The site has opened between ~16:05 and ~16:10 so far.
+ *   before 15:00 -> 300 s,  15:00-15:30 -> 120 s,  15:30-15:55 -> 60 s,
+ *   15:55-16:15 -> 15 s,    16:15-17:00 -> 10 s,   17:00 onward -> 60 s
+ * Keep docs/index.html (PHASES) in sync with this.
  */
 function intervalForNow(d = new Date()) {
   const m = d.getHours() * 60 + d.getMinutes();
-  if (m >= 16 * 60) return 30;
+  if (m >= 17 * 60) return 60;
+  if (m >= 16 * 60 + 15) return 10;
+  if (m >= 15 * 60 + 55) return 15;
   if (m >= 15 * 60 + 30) return 60;
   if (m >= 15 * 60) return 120;
   return 300;
@@ -155,7 +160,7 @@ function gitSync(args, timeout = 15000) {
 }
 
 const firstLine = (s) => (s || '').trim().split(/\r?\n/)[0] || 'unknown error';
-const isNothingToCommit = (r) => /nothing to commit|no changes added/i.test(`${r.stdout}\n${r.stderr}`);
+const isNothingToCommit = (r) => /nothing (added )?to commit|no changes added/i.test(`${r.stdout}\n${r.stderr}`);
 const isPushRejected = (r) => /rejected|non-fast-forward|fetch first/i.test(r.stderr);
 
 let pushTimer = null;
@@ -703,10 +708,12 @@ async function runSeatMap(page, dialogs) {
     await ctx.close();
     if (ONCE) break;
     const base = SCHEDULE ? intervalForNow() : INTERVAL_S;
-    const jitter = SCHEDULE ? 3 : 10; // seconds, +-
+    // Jitter (seconds, +-) stays small relative to the interval: +-2 s at 10 s, +-3 s otherwise.
+    const jitter = SCHEDULE ? Math.min(3, base * 0.2) : 10;
+    // Floor is 5 s (was 30 s, which silently overrode the 15 s / 10 s phases).
     let wait = quickRetryS != null
-      ? quickRetryS * 1000
-      : Math.max(30, base + (Math.random() * 2 - 1) * jitter) * 1000;
+      ? Math.min(quickRetryS, base) * 1000
+      : Math.max(5, base + (Math.random() * 2 - 1) * jitter) * 1000;
     if (Date.now() + wait >= deadline) {
       log('stop time reached, giving up.');
       writeStatus({ state: 'stopped', stoppedAt: new Date().toISOString(), logMsg: 'Stop time reached (18:00), giving up', logType: 'warn' });
@@ -715,7 +722,7 @@ async function runSeatMap(page, dialogs) {
     }
     const nextAt = new Date(Date.now() + wait).toISOString();
     log(`next attempt in ${Math.round(wait / 1000)}s`);
-    writeStatus({ currentIntervalS: quickRetryS != null ? quickRetryS : base, nextAttemptAt: nextAt, logMsg: `Next attempt in ${Math.round(wait / 1000)}s` });
+    writeStatus({ currentIntervalS: Math.round(wait / 1000), nextAttemptAt: nextAt, logMsg: `Next attempt in ${Math.round(wait / 1000)}s` });
     await sleep(wait);
   }
 

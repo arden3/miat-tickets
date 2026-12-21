@@ -117,10 +117,12 @@ a{color:var(--c-run);text-decoration:none}
 <div class="schedule">
   <h2>Schedule (Mondays)</h2>
   <div class="phases">
-    <div class="phase" id="ph3"><span class="time">14:00</span><span class="intv">5 min</span></div>
-    <div class="phase" id="ph0"><span class="time">15:00</span><span class="intv">2 min</span></div>
-    <div class="phase" id="ph1"><span class="time">15:30</span><span class="intv">1 min</span></div>
-    <div class="phase" id="ph2"><span class="time">16:00</span><span class="intv">30 s</span></div>
+    <div class="phase" id="ph0"><span class="time">14:00</span><span class="intv">5 min</span></div>
+    <div class="phase" id="ph1"><span class="time">15:00</span><span class="intv">2 min</span></div>
+    <div class="phase" id="ph2"><span class="time">15:30</span><span class="intv">1 min</span></div>
+    <div class="phase" id="ph3"><span class="time">15:55</span><span class="intv">15 s</span></div>
+    <div class="phase" id="ph4"><span class="time">16:15</span><span class="intv">10 s</span></div>
+    <div class="phase" id="ph5"><span class="time">17:00</span><span class="intv">1 min</span></div>
   </div>
 </div>
 
@@ -169,10 +171,10 @@ function ago(iso) {
 function renderSchedule(intervalS) {
   const now = new Date();
   const m = now.getHours()*60 + now.getMinutes();
-  document.getElementById('ph3').classList.toggle('active', m >= 14*60 && m < 15*60);
-  document.getElementById('ph0').classList.toggle('active', m >= 15*60 && m < 15*60+30);
-  document.getElementById('ph1').classList.toggle('active', m >= 15*60+30 && m < 16*60);
-  document.getElementById('ph2').classList.toggle('active', m >= 16*60 && m < 18*60);
+  // Phase start times in minutes; keep in sync with intervalForNow() in reserve.js. Ends at 18:00.
+  const PHASES = [14*60, 15*60, 15*60+30, 15*60+55, 16*60+15, 17*60, 18*60];
+  for (let i = 0; i < PHASES.length - 1; i++)
+    document.getElementById('ph'+i).classList.toggle('active', m >= PHASES[i] && m < PHASES[i+1]);
 }
 
 function renderLog(entries) {
