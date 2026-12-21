@@ -3,7 +3,7 @@
   "startedAt": "2026-12-21T06:04:50.019Z",
   "stoppedAt": null,
   "totalAttempts": 4,
-  "lastAttemptAt": "2026-12-21T06:15:26.090Z",
+  "lastAttemptAt": "2026-12-21T06:20:06.818Z",
   "lastAttemptResult": "closed",
 <<<<<<< Updated upstream
   "currentIntervalS": 300,
@@ -70,20 +70,10 @@
       "type": "info"
     },
     {
-      "time": "2026-12-21T06:15:26.094Z",
+      "time": "2026-12-21T06:20:06.819Z",
       "msg": "Login attempt #4…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:15:29.663Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:15:29.689Z",
-      "msg": "Next attempt in 301s",
       "type": "info"
     }
   ],
-  "updatedAt": "2026-12-21T06:15:29.689Z"
+  "updatedAt": "2026-12-21T06:20:06.819Z"
 }
