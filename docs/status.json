@@ -1,12 +1,7 @@
 {
   "lastAttemptResult": "closed",
-  "updatedAt": "2026-12-21T07:41:28.572Z",
+  "updatedAt": "2026-12-21T07:42:26.459Z",
   "log": [
-    {
-      "time": "2026-12-21T07:17:18.610Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
     {
       "time": "2026-12-21T07:17:18.618Z",
       "msg": "Next attempt in 121s",
@@ -251,10 +246,15 @@
       "time": "2026-12-21T07:41:28.572Z",
       "msg": "Next attempt in 58s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T07:42:26.459Z",
+      "msg": "Login attempt #37…",
+      "type": "info"
     }
   ],
   "currentIntervalS": 60,
   "nextAttemptAt": "2026-12-21T07:42:26.390Z",
-  "totalAttempts": 36,
-  "lastAttemptAt": "2026-12-21T07:41:23.920Z"
+  "totalAttempts": 37,
+  "lastAttemptAt": "2026-12-21T07:42:26.458Z"
 }
