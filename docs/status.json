@@ -1,6 +1,6 @@
 {
   "lastAttemptResult": "logged-in",
-  "updatedAt": "2026-12-21T08:20:34.077Z",
+  "updatedAt": "2026-12-21T08:20:37.209Z",
   "log": [
     {
       "time": "2026-12-21T08:17:40.535Z",
@@ -116,10 +116,61 @@
       "time": "2026-12-21T08:20:34.077Z",
       "msg": "Popup 2: luggage question — pressing No…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:20:35.040Z",
+      "msg": "1F failed (grabbed by someone else?), reloading…",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-21T08:20:35.383Z",
+      "msg": "Seat 2A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-21T08:20:35.386Z",
+      "msg": "Seat 2F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-21T08:20:35.388Z",
+      "msg": "Seat 3A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-21T08:20:35.391Z",
+      "msg": "Seat 3F: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:20:35.392Z",
+      "msg": "Trying to reserve seat 3F…",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:20:35.487Z",
+      "msg": "Popup 1: dangerous goods disclaimer — ticking checkbox…",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:20:35.593Z",
+      "msg": "Popup 2: luggage question — pressing No…",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:20:37.209Z",
+      "msg": "✅ BOOKED: seat 3F",
+      "type": "success"
     }
   ],
   "currentIntervalS": 30,
   "nextAttemptAt": "2026-12-21T08:20:26.831Z",
   "totalAttempts": 86,
-  "lastAttemptAt": "2026-12-21T08:20:26.889Z"
+  "lastAttemptAt": "2026-12-21T08:20:26.889Z",
+  "state": "success",
+  "stoppedAt": "2026-12-21T08:20:37.209Z",
+  "result": {
+    "seat": "3F",
+    "at": "2026-12-21T08:20:37.209Z"
+  }
 }
