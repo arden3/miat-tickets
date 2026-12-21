@@ -1,6 +1,8 @@
 {
-  "lastAttemptResult": "closed",
-  "updatedAt": "2026-12-28T06:25:29.345Z",
+  "totalAttempts": 16,
+  "lastAttemptAt": "2026-12-21T08:18:24.358Z",
+  "currentIntervalS": 10,
+  "updatedAt": "2026-12-21T08:18:33.205Z",
   "log": [
     {
       "time": "2026-12-28T06:00:03.091Z",
@@ -48,67 +50,16 @@
       "type": "info"
     },
     {
-      "time": "2026-12-28T06:10:19.641Z",
+      "time": "2026-12-21T08:18:33.174Z",
       "msg": "Registration not open yet",
       "type": "info"
     },
     {
-      "time": "2026-12-28T06:10:19.651Z",
-      "msg": "Next attempt in 297s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:15:17.101Z",
-      "msg": "Login attempt #4…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:15:21.837Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:15:21.847Z",
-      "msg": "Next attempt in 299s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:20:20.478Z",
-      "msg": "Login attempt #5…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:20:25.175Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:20:25.185Z",
-      "msg": "Next attempt in 299s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:25:24.627Z",
-      "msg": "Login attempt #6…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:25:29.335Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:25:29.345Z",
-      "msg": "Next attempt in 301s",
+      "time": "2026-12-21T08:18:33.205Z",
+      "msg": "Next attempt in 10s",
       "type": "info"
     }
   ],
-  "currentIntervalS": 301,
-  "nextAttemptAt": "2026-12-28T06:30:30.663Z",
-  "totalAttempts": 6,
-  "lastAttemptAt": "2026-12-28T06:25:24.626Z",
-  "state": "running",
-  "stoppedAt": null,
-  "result": null,
-  "startedAt": "2026-12-28T06:00:03.088Z"
+  "lastAttemptResult": "closed",
+  "nextAttemptAt": "2026-12-21T08:18:43.598Z"
 }
