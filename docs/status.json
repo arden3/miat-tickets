@@ -1,8 +1,8 @@
 {
-  "totalAttempts": 5,
-  "lastAttemptAt": "2026-12-21T08:15:14.866Z",
-  "currentIntervalS": 8,
-  "updatedAt": "2026-12-21T08:15:19.915Z",
+  "totalAttempts": 6,
+  "lastAttemptAt": "2026-12-21T08:15:28.619Z",
+  "currentIntervalS": 10,
+  "updatedAt": "2026-12-21T08:15:28.623Z",
   "log": [
     {
       "time": "2026-12-21T08:15:14.871Z",
@@ -17,6 +17,11 @@
     {
       "time": "2026-12-21T08:15:19.915Z",
       "msg": "Next attempt in 8s",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-21T08:15:28.623Z",
+      "msg": "Login attempt #6…",
       "type": "info"
     }
   ],
