@@ -1,6 +1,8 @@
 {
-  "lastAttemptResult": "closed",
-  "updatedAt": "2026-12-21T08:16:16.600Z",
+  "totalAttempts": 8,
+  "lastAttemptAt": "2026-12-21T08:16:03.152Z",
+  "currentIntervalS": 11,
+  "updatedAt": "2026-12-21T08:16:08.350Z",
   "log": [
     {
       "time": "2026-12-21T08:15:14.871Z",
@@ -38,18 +40,16 @@
       "type": "info"
     },
     {
-      "time": "2026-12-21T08:16:16.592Z",
+      "time": "2026-12-21T08:16:08.322Z",
       "msg": "Registration not open yet",
       "type": "info"
     },
     {
-      "time": "2026-12-21T08:16:16.600Z",
-      "msg": "Next attempt in 32s",
+      "time": "2026-12-21T08:16:08.350Z",
+      "msg": "Next attempt in 11s",
       "type": "info"
     }
   ],
-  "currentIntervalS": 30,
-  "nextAttemptAt": "2026-12-21T08:16:48.485Z",
-  "totalAttempts": 79,
-  "lastAttemptAt": "2026-12-21T08:16:09.832Z"
+  "lastAttemptResult": "closed",
+  "nextAttemptAt": "2026-12-21T08:16:19.000Z"
 }
