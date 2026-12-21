@@ -3,7 +3,7 @@
   "startedAt": "2026-12-21T06:04:50.019Z",
   "stoppedAt": null,
   "totalAttempts": 3,
-  "lastAttemptAt": "2026-12-21T06:10:22.377Z",
+  "lastAttemptAt": "2026-12-21T06:14:59.270Z",
   "lastAttemptResult": "closed",
   "currentIntervalS": 300,
   "nextAttemptAt": "2026-12-21T06:15:25.819Z",
@@ -50,20 +50,10 @@
       "type": "info"
     },
     {
-      "time": "2026-12-21T06:10:22.379Z",
+      "time": "2026-12-21T06:14:59.271Z",
       "msg": "Login attempt #3…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:10:25.845Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T06:10:25.872Z",
-      "msg": "Next attempt in 300s",
       "type": "info"
     }
   ],
-  "updatedAt": "2026-12-21T06:10:25.872Z"
+  "updatedAt": "2026-12-21T06:14:59.271Z"
 }
