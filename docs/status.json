@@ -1,8 +1,6 @@
 {
-  "totalAttempts": 5,
-  "lastAttemptAt": "2026-12-21T06:20:31.443Z",
-  "currentIntervalS": 302,
-  "updatedAt": "2026-12-21T06:20:34.723Z",
+  "lastAttemptResult": "closed",
+  "updatedAt": "2026-12-21T06:25:10.102Z",
   "log": [
     {
       "time": "2026-12-21T06:20:31.465Z",
@@ -18,8 +16,15 @@
       "time": "2026-12-21T06:20:34.723Z",
       "msg": "Next attempt in 302s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-21T06:25:10.102Z",
+      "msg": "Login attempt #5…",
+      "type": "info"
     }
   ],
-  "lastAttemptResult": "closed",
-  "nextAttemptAt": "2026-12-21T06:25:36.990Z"
+  "currentIntervalS": 300,
+  "nextAttemptAt": "2026-12-21T06:25:10.019Z",
+  "totalAttempts": 5,
+  "lastAttemptAt": "2026-12-21T06:25:10.101Z"
 }
