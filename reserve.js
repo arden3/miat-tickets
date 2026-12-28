@@ -5,7 +5,7 @@
  *  1. Tries to log in every ~3 minutes until registration opens (login form
  *     is rejected until then).
  *  2. Once the seat map loads, clicks the first selectable seat from the
- *     priority list (business class, window seats first).
+ *     priority list (business class, see BC_ORDER).
  *  3. Register  ->  tick the dangerous-goods checkbox + Continue
  *             ->  luggage question: press "No"  (this completes registration).
  *
@@ -95,9 +95,9 @@ const HEADED = flag('headed');
 const ONCE = flag('once');
 const SHOTS = path.join(__dirname, 'shots');
 
-// Business class = rows 1-3, columns A C | D F (12 seats). Window seats (A, F)
-// first, then the aisle seats (C, D); front row first within each group.
-const BC_ORDER = ['1A', '1F', '2A', '2F', '3A', '3F', '1C', '1D', '2C', '2D', '3C', '3D'];
+// Business class = rows 1-3, columns A C | D F (12 seats). Priority order chosen by the user
+// (2026-12-28): the rear-row seats first, since the front rows go within seconds of opening.
+const BC_ORDER = ['3F', '3A', '2F', '2A', '1F', '3D', '3C', '2D', '2C', '1D', '1A', '1C'];
 const SEATS = opt('seats', '') ? opt('seats').split(',').map((s) => s.trim().toUpperCase()) : BC_ORDER;
 
 // A seat is clickable only when it has class "seatAvailable" and none of these.
