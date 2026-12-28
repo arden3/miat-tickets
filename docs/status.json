@@ -2,7 +2,7 @@
   "totalAttempts": 3,
   "lastAttemptAt": "2026-12-28T08:02:53.786Z",
   "currentIntervalS": 15,
-  "updatedAt": "2026-12-28T08:02:53.803Z",
+  "updatedAt": "2026-12-28T08:03:37.585Z",
   "log": [
     {
       "time": "2026-12-28T08:01:17.585Z",
@@ -28,9 +28,14 @@
       "time": "2026-12-28T08:02:53.803Z",
       "msg": "Login attempt #3…",
       "type": "info"
+    },
+    {
+      "time": "2026-12-28T08:03:37.585Z",
+      "msg": "Logged in — seat map loaded, scanning BC seats…",
+      "type": "success"
     }
   ],
-  "lastAttemptResult": null,
+  "lastAttemptResult": "logged-in",
   "nextAttemptAt": null,
   "state": "running",
   "stoppedAt": null,
