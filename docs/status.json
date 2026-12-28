@@ -2,7 +2,7 @@
   "totalAttempts": 3,
   "lastAttemptAt": "2026-12-28T08:02:53.786Z",
   "currentIntervalS": 15,
-  "updatedAt": "2026-12-28T08:03:37.585Z",
+  "updatedAt": "2026-12-28T08:04:01.218Z",
   "log": [
     {
       "time": "2026-12-28T08:01:17.585Z",
@@ -33,12 +33,147 @@
       "time": "2026-12-28T08:03:37.585Z",
       "msg": "Logged in — seat map loaded, scanning BC seats…",
       "type": "success"
+    },
+    {
+      "time": "2026-12-28T08:03:43.380Z",
+      "msg": "Seat 1A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.427Z",
+      "msg": "Seat 1F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.492Z",
+      "msg": "Seat 2A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.743Z",
+      "msg": "Seat 2F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.805Z",
+      "msg": "Seat 3A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.834Z",
+      "msg": "Seat 3F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.875Z",
+      "msg": "Seat 1C: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.904Z",
+      "msg": "Seat 1D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:03:43.941Z",
+      "msg": "Seat 2C: free",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-28T08:03:43.976Z",
+      "msg": "Trying to reserve seat 2C…",
+      "type": "info"
+    },
+    {
+      "time": "2026-12-28T08:03:52.826Z",
+      "msg": "2C failed (grabbed by someone else?), reloading…",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.789Z",
+      "msg": "Seat 2D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.874Z",
+      "msg": "Seat 3C: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.892Z",
+      "msg": "Seat 3D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.927Z",
+      "msg": "Seat 1A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.953Z",
+      "msg": "Seat 1F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.970Z",
+      "msg": "Seat 2A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:00.993Z",
+      "msg": "Seat 2F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.033Z",
+      "msg": "Seat 3A: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.061Z",
+      "msg": "Seat 3F: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.087Z",
+      "msg": "Seat 1C: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.121Z",
+      "msg": "Seat 1D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.141Z",
+      "msg": "Seat 2C: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.158Z",
+      "msg": "Seat 2D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.179Z",
+      "msg": "Seat 3C: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.200Z",
+      "msg": "Seat 3D: taken/blocked",
+      "type": "warn"
+    },
+    {
+      "time": "2026-12-28T08:04:01.218Z",
+      "msg": "All 12 BC seats are taken or blocked",
+      "type": "warn"
     }
   ],
   "lastAttemptResult": "logged-in",
   "nextAttemptAt": null,
-  "state": "running",
-  "stoppedAt": null,
+  "state": "no-seats",
+  "stoppedAt": "2026-12-28T08:04:01.203Z",
   "startedAt": "2026-12-28T08:01:17.454Z",
   "result": null
 }
