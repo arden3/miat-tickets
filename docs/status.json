@@ -1,6 +1,6 @@
 {
   "lastAttemptResult": "closed",
-  "updatedAt": "2026-12-28T06:20:25.185Z",
+  "updatedAt": "2026-12-28T06:25:24.627Z",
   "log": [
     {
       "time": "2026-12-28T06:00:03.091Z",
@@ -86,12 +86,17 @@
       "time": "2026-12-28T06:20:25.185Z",
       "msg": "Next attempt in 299s",
       "type": "info"
+    },
+    {
+      "time": "2026-12-28T06:25:24.627Z",
+      "msg": "Login attempt #6…",
+      "type": "info"
     }
   ],
-  "currentIntervalS": 299,
+  "currentIntervalS": 300,
   "nextAttemptAt": "2026-12-28T06:25:24.536Z",
-  "totalAttempts": 5,
-  "lastAttemptAt": "2026-12-28T06:20:20.476Z",
+  "totalAttempts": 6,
+  "lastAttemptAt": "2026-12-28T06:25:24.626Z",
   "state": "running",
   "stoppedAt": null,
   "result": null,
