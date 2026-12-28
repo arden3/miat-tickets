@@ -1,107 +1,19 @@
 {
-  "totalAttempts": 18,
-  "lastAttemptAt": "2026-12-21T08:34:56.634Z",
-  "currentIntervalS": 10,
-  "updatedAt": "2026-12-21T11:34:01.001Z",
+  "totalAttempts": 0,
+  "lastAttemptAt": null,
+  "currentIntervalS": 15,
+  "updatedAt": "2026-12-28T08:01:17.585Z",
   "log": [
     {
-      "time": "2026-12-28T06:00:03.091Z",
+      "time": "2026-12-28T08:01:17.585Z",
       "msg": "Bot started. Seats: 1A, 1F, 2A, 2F, 3A, 3F, 1C, 1D, 2C, 2D, 3C, 3D",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:00:03.465Z",
-      "msg": "Will stop at 18:00:00 if not successful",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:00:03.834Z",
-      "msg": "Login attempt #1…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:00:08.274Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:00:08.285Z",
-      "msg": "Next attempt in 302s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:05:10.456Z",
-      "msg": "Login attempt #2…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:05:15.345Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:05:15.355Z",
-      "msg": "Next attempt in 299s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-28T06:10:14.939Z",
-      "msg": "Login attempt #3…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:18:33.174Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:18:33.205Z",
-      "msg": "Next attempt in 10s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:18:43.806Z",
-      "msg": "Login attempt #17…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:18:48.319Z",
-      "msg": "Registration not open yet",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:18:48.342Z",
-      "msg": "Next attempt in 11s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:34:56.636Z",
-      "msg": "Login attempt #18…",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T08:34:56.707Z",
-      "msg": "Login error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://ot.miat.com/",
-      "type": "error"
-    },
-    {
-      "time": "2026-12-21T08:34:56.758Z",
-      "msg": "Next attempt in 10s",
-      "type": "info"
-    },
-    {
-      "time": "2026-12-21T11:34:00.988Z",
-      "msg": "Stop time reached, giving up",
-      "type": "warn"
-    },
-    {
-      "time": "2026-12-21T11:34:01.001Z",
-      "msg": "Bot exited — registration not open yet. Will retry at next scheduled run.",
       "type": "info"
     }
   ],
-  "lastAttemptResult": "error",
-  "nextAttemptAt": "2026-12-21T08:35:06.753Z",
-  "state": "idle",
-  "stoppedAt": "2026-12-21T11:34:01.001Z"
+  "lastAttemptResult": null,
+  "nextAttemptAt": null,
+  "state": "starting",
+  "stoppedAt": null,
+  "startedAt": "2026-12-28T08:01:17.454Z",
+  "result": null
 }
